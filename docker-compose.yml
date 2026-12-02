@@ -1,0 +1,38 @@
+services:
+  vite-app:
+    build: .
+    ports:
+       - "3022:3000"
+    networks:
+       - t3_proxy
+    environment:
+       - CHOKIDAR_USEPOLLING=true
+    env_file:
+       - /home/udocker/docker-root/compose/app-massi/progettiGit/sito-scuola-vibe/.env
+       - /home/udocker/docker-root/.env
+    volumes:
+       - .:/app
+       - /app/node_modules
+    command: ["sh", "-c", "npm ls --depth=0 >/dev/null 2>&1 || npm install --legacy-peer-deps --no-audit --no-fund; npm run dev"]
+    labels:
+       - "traefik.enable=true"
+       
+       # Router ESTERNO
+       - "traefik.http.routers.matematica-rtr-ext.entrypoints=websecure"
+       #- "traefik.http.routers.matematica-rtr-ext.rule=Host(`matematica.$DOMAINNAME_1`)"
+       - "traefik.http.routers.matematica-rtr-ext.rule=Host(`matematica.romaruss.freeddns.org`)"
+       - "traefik.http.routers.matematica-rtr-ext.tls=true"
+       - "traefik.http.routers.matematica-rtr-ext.middlewares=chain-external@file"
+       - "traefik.http.routers.matematica-rtr-ext.service=matematica-svc"
+       
+       # Router LOCALE
+       - "traefik.http.routers.matematica-rtr-local.entrypoints=weblocal"
+       #- "traefik.http.routers.matematica-rtr-local.rule=Host(`matematica.$DOMAINLOCAL`)"
+       - "traefik.http.routers.matematica-rtr-local.rule=Host(`matematica.casaml`)"
+       - "traefik.http.routers.matematica-rtr-local.middlewares=local-network-only@file"
+       - "traefik.http.routers.matematica-rtr-local.service=matematica-svc"
+       
+       - "traefik.http.services.matematica-svc.loadbalancer.server.port=3000"
+networks:
+  t3_proxy:
+    external: true  

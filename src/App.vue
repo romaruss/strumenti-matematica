@@ -1,62 +1,38 @@
-<template>
+<script setup lang="ts">
+import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
+import { useRoute } from 'vue-router'
+import AppNavbar from './components/AppNavbar.vue'
+import AppSidebar from './components/AppSidebar.vue'
 
-  <div>
-      <AppNavbar :isScrolled="isScrolled" />
-      <div class="content-container">
-          <main class="main-content" :class="{ 'scrolled': isScrolled }">
-              <!--<h2>Benvenuto su Strumenti Matematici</h2>
-              <p>Qui trovi strumenti matematici utili per studenti e insegnanti.</p>-->
-              <RouterView />
-          </main>
-          
-          <AppSidebar />
-          
-      </div>
-      
-    </div>
-  
-</template>
+const route = useRoute()
+const wideRoutes = new Set([
+  'scheda-editor',
+  'attivita-nuova',
+  'attivita-modifica',
+  'canva-import',
+])
+const isWide = computed(() => typeof route.name === 'string' && wideRoutes.has(route.name))
+const isScrolled = ref(false)
 
+function handleScroll() {
+  isScrolled.value = window.scrollY > 50
+}
 
-<script>
-import AppNavbar from './components/AppNavbar.vue';
-import AppSidebar from './components/AppSidebar.vue';
-
-export default {
-    components: {
-        AppNavbar,
-        AppSidebar
-    },
-    data() {
-        return {
-            isScrolled: false
-        };
-    },
-    methods: {
-        handleScroll() {
-            this.isScrolled = window.scrollY > 50;
-        }
-    },
-    mounted() {
-        window.addEventListener('scroll', this.handleScroll);
-    },
-    beforeUnmount() {
-        window.removeEventListener('scroll', this.handleScroll);
-    }
-};
-
+onMounted(() => window.addEventListener('scroll', handleScroll))
+onBeforeUnmount(() => window.removeEventListener('scroll', handleScroll))
 </script>
 
-<style>
-.content-container {
-  display: flex;
-}
-.main-content {
-  flex: 1;
-  padding: 20px;
-  transition: transform 0.3s;
-}
-.main-content.scrolled {
-  transform: scale(0.95);
-}
-</style>
+<template>
+  <div class="min-h-screen">
+    <AppNavbar :is-scrolled="isScrolled" />
+    <div
+      class="app-main-wrap mx-auto flex flex-col gap-6 px-4 py-6 lg:flex-row"
+      :class="isWide ? 'max-w-none' : 'max-w-6xl'"
+    >
+      <main class="app-main min-w-0 flex-1">
+        <RouterView />
+      </main>
+      <AppSidebar />
+    </div>
+  </div>
+</template>

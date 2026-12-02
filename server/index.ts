@@ -1,0 +1,29 @@
+import Fastify from 'fastify'
+import cors from '@fastify/cors'
+import { registerActivityRoutes } from './routes/activities'
+import { registerCanvaRoutes } from './routes/canva'
+import { registerSheetRoutes } from './routes/sheets'
+import { seedExtraSamples, seedIfEmpty } from './seed'
+
+const app = Fastify({ logger: true })
+
+await app.register(cors, { origin: true })
+
+app.get('/api/health', async () => ({ ok: true }))
+
+await registerActivityRoutes(app)
+await registerSheetRoutes(app)
+await registerCanvaRoutes(app)
+
+seedIfEmpty()
+seedExtraSamples()
+
+const port = Number(process.env.PORT ?? 3001)
+
+try {
+  await app.listen({ host: '0.0.0.0', port })
+  app.log.info(`API schede didattiche in ascolto sulla porta ${port}`)
+} catch (error) {
+  app.log.error(error)
+  process.exit(1)
+}
