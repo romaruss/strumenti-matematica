@@ -9,6 +9,7 @@ import {
   type CanvaStatus,
 } from '@/api/canva'
 import GameButton from '@/components/ui/GameButton.vue'
+import { GRADE_OPTIONS, SUBJECTS } from '@/config/subjects'
 
 const route = useRoute()
 const router = useRouter()
@@ -35,7 +36,7 @@ const importForm = reactive({
   tags: 'canva',
 })
 
-const gradeOptions = [1, 2, 3, 4, 5]
+const gradeOptions = GRADE_OPTIONS
 const canConnect = computed(() => status.value?.configured === true)
 const isConnected = computed(() => status.value?.connected === true)
 
@@ -398,12 +399,9 @@ APP_BASE_URL={{ status.appBaseUrl }}</pre>
               <label class="block">
                 <span class="mb-1 block font-semibold text-slate-700">Materia</span>
                 <select v-model="importForm.subject" class="fun-input">
-                  <option value="matematica">Matematica</option>
-                  <option value="italiano">Italiano</option>
-                  <option value="scienze">Scienze</option>
-                  <option value="coding">Coding</option>
-                  <option value="logica">Logica</option>
-                  <option value="altro">Altro</option>
+                  <option v-for="option in SUBJECTS" :key="option.value" :value="option.value">
+                    {{ option.emoji }} {{ option.label }}
+                  </option>
                 </select>
               </label>
 

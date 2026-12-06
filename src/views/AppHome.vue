@@ -1,47 +1,107 @@
 <script setup lang="ts">
+import { computed } from 'vue'
 import GameCard from '@/components/ui/GameCard.vue'
+import GameButton from '@/components/ui/GameButton.vue'
+import CatalogFilters from '@/components/catalog/CatalogFilters.vue'
+import { GAMES } from '@/config/games'
+import { subjectLabel } from '@/config/subjects'
+import { matchesCatalogFilters, useCatalogFilters } from '@/composables/useCatalogFilters'
 
-const games = [
-  {
-    to: '/operazioni',
-    emoji: '🔢',
-    title: 'Operazioni',
-    description: 'Addizioni, sottrazioni, moltiplicazioni e divisioni a tempo.',
-    color: 'from-fun-blue to-brand-500',
-  },
-  {
-    to: '/armadio-100',
-    emoji: '🎯',
-    title: 'Armadio del 100',
-    description: 'Estrai i numeri nascosti nella griglia del 100.',
-    color: 'from-fun-green to-fun-teal',
-  },
-  {
-    to: '/tabelline',
-    emoji: '✖️',
-    title: 'Tabelline',
-    description: 'Allena le tabelline dal 2 al 9.',
-    color: 'from-fun-pink to-fun-purple',
-  },
-  {
-    to: '/somme',
-    emoji: '➕',
-    title: 'Somme a memoria',
-    description: 'Amici del 10, numeri uguali e somme entro il 20.',
-    color: 'from-fun-amber to-fun-orange',
-  },
-]
+const { subject, grade, hasFilters, subjectName, clear } = useCatalogFilters()
+
+const filteredGames = computed(() =>
+  GAMES.filter((game) => matchesCatalogFilters(game, subject.value, grade.value)),
+)
+
+const title = computed(() =>
+  subject.value ? `Giochi di ${subjectName.value}` : 'Scegli un gioco!',
+)
+
+const subtitle = computed(() => {
+  const parts: string[] = []
+  if (subject.value) parts.push(subjectName.value)
+  if (grade.value) parts.push(`${grade.value}ª classe`)
+  return parts.length ? parts.join(' · ') : 'Impara divertendoti con tutte le materie'
+})
+
+const emptySubject = computed(() =>
+  subject.value ? subjectLabel(subject.value).toLowerCase() : 'questa materia',
+)
+
+const schedeLink = computed(() => {
+  const query: Record<string, string> = {}
+  if (subject.value) query.subject = subject.value
+  if (grade.value) query.grade = String(grade.value)
+  return { path: '/schede', query }
+})
 </script>
 
 <template>
   <section class="page-wrap">
-    <div class="mb-8 text-center">
-      <h1 class="text-4xl font-bold text-brand-700 sm:text-5xl">Scegli un gioco! 🎈</h1>
-      <p class="mt-2 text-lg text-slate-500">Impara la matematica divertendoti</p>
+    <div class="mb-6 text-center">
+      <h1 class="text-4xl font-bold text-brand-700 sm:text-5xl">{{ title }} 🎈</h1>
+      <p class="mt-2 text-lg text-slate-500">{{ subtitle }}</p>
     </div>
 
-    <div class="grid gap-5 sm:grid-cols-2">
-      <GameCard v-for="game in games" :key="game.to" v-bind="game" />
+    <p
+      v-if="$route.query.denied"
+      class="mb-4 rounded-2xl bg-fun-red/10 p-3 text-center font-semibold text-fun-red"
+    >
+      Il tuo livello di accesso non consente questa sezione.
+    </p>
+
+    <CatalogFilters
+      :subject="subject"
+      :grade="grade"
+      @update:subject="subject = $event"
+      @update:grade="grade = $event"
+      @clear="clear"
+    />
+
+    <div v-if="filteredGames.length" class="grid gap-5 sm:grid-cols-2">
+      <GameCard
+        v-for="game in filteredGames"
+        :key="game.to"
+        :to="game.to"
+        :emoji="game.emoji"
+        :title="game.title"
+        :description="game.description"
+        :color="game.color"
+      />
     </div>
+
+    <div
+      v-else
+      class="rounded-4xl bg-white p-8 text-center shadow-fun ring-1 ring-brand-100"
+    >
+      <p class="text-xl font-bold text-slate-700">
+        Nessun gioco disponibile per {{ emptySubject }}.
+      </p>
+      <p class="mt-1 text-slate-500">
+        Puoi però creare attività e schede didattiche per questa materia.
+      </p>
+      <RouterLink :to="schedeLink" class="mt-4 inline-block">
+        <GameButton variant="secondary">📄 Vai alle schede</GameButton>
+      </RouterLink>
+    </div>
+
+    <div
+      class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-brand-50 p-5"
+    >
+      <div>
+        <h2 class="font-display text-xl font-bold text-brand-700">Cerchi schede didattiche?</h2>
+        <p class="text-slate-500">
+          Filtra attività e schede per materia e classe.
+        </p>
+      </div>
+      <RouterLink :to="schedeLink">
+        <GameButton variant="secondary">📄 Vai alle schede</GameButton>
+      </RouterLink>
+    </div>
+
+    <p v-if="hasFilters" class="mt-4 text-center text-sm text-slate-400">
+      Filtri attivi<span v-if="subject"> · {{ subjectName }}</span
+      ><span v-if="grade"> · {{ grade }}ª classe</span>
+    </p>
   </section>
 </template>

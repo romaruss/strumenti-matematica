@@ -1,6 +1,9 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify'
 import { createReadStream, existsSync } from 'node:fs'
 import { z } from 'zod'
+import { GradeSchema, SubjectSchema } from '../../shared/schema'
+import { roleAtLeast } from '../../shared/roles'
+import { optionalAuth } from '../auth'
 import {
   CanvaError,
   canvaAppBaseUrl,
@@ -21,10 +24,8 @@ const ImportSchema = z.object({
   title: z.string().trim().max(120).optional(),
   format: z.enum(['png', 'pdf']).default('png'),
   pages: z.array(z.number().int().min(1)).min(1).max(100).optional(),
-  subject: z
-    .enum(['matematica', 'italiano', 'scienze', 'coding', 'logica', 'altro'])
-    .default('altro'),
-  grade: z.array(z.number().int().min(1).max(5)).min(1).default([1]),
+  subject: SubjectSchema.default('altro'),
+  grade: z.array(GradeSchema).min(1).default([1]),
   tags: z.array(z.string().trim().min(1).max(40)).max(10).optional(),
 })
 
@@ -35,7 +36,8 @@ function canvaAuthRequired(): boolean {
 }
 
 function canvaAuthorized(request: FastifyRequest): boolean {
-  if (!adminToken) return true
+  if (roleAtLeast(request.authUser?.role ?? 'public', 'premium')) return true
+  if (!adminToken) return false
   return request.headers['x-canva-admin-token'] === adminToken
 }
 
@@ -69,7 +71,7 @@ function redirectToApp(
 }
 
 export async function registerCanvaRoutes(app: FastifyInstance): Promise<void> {
-  app.get('/api/canva/status', async (request) => ({
+  app.get('/api/canva/status', { preHandler: optionalAuth }, async (request) => ({
     configured: canvaConfigured(),
     connected: isCanvaConnected(),
     authRequired: canvaAuthRequired(),
@@ -78,7 +80,7 @@ export async function registerCanvaRoutes(app: FastifyInstance): Promise<void> {
     appBaseUrl: canvaAppBaseUrl(),
   }))
 
-  app.get('/api/canva/connect', async (request, reply) => {
+  app.get('/api/canva/connect', { preHandler: optionalAuth }, async (request, reply) => {
     if (!requireCanvaAuth(request, reply)) return
     try {
       return { authorizationUrl: createCanvaAuthorizationUrl() }
@@ -133,13 +135,13 @@ export async function registerCanvaRoutes(app: FastifyInstance): Promise<void> {
     }
   })
 
-  app.post('/api/canva/disconnect', async (request, reply) => {
+  app.post('/api/canva/disconnect', { preHandler: optionalAuth }, async (request, reply) => {
     if (!requireCanvaAuth(request, reply)) return
     clearCanvaTokens()
     return reply.send({ ok: true })
   })
 
-  app.get('/api/canva/designs', async (request, reply) => {
+  app.get('/api/canva/designs', { preHandler: optionalAuth }, async (request, reply) => {
     if (!requireCanvaAuth(request, reply)) return
     if (!isCanvaConnected()) {
       return reply.code(401).send({ error: 'Account Canva non collegato.' })
@@ -157,7 +159,7 @@ export async function registerCanvaRoutes(app: FastifyInstance): Promise<void> {
     }
   })
 
-  app.post('/api/canva/import', async (request, reply) => {
+  app.post('/api/canva/import', { preHandler: optionalAuth }, async (request, reply) => {
     if (!requireCanvaAuth(request, reply)) return
     if (!isCanvaConnected()) {
       return reply.code(401).send({ error: 'Account Canva non collegato.' })
@@ -172,7 +174,11 @@ export async function registerCanvaRoutes(app: FastifyInstance): Promise<void> {
     }
 
     try {
-      const result = await importCanvaDesign(parsed.data)
+      const result = await importCanvaDesign({
+        ...parsed.data,
+        authorId: request.authUser?.uid,
+        isPublished: true,
+      })
       return reply.code(201).send(result)
     } catch (error) {
       return sendCanvaError(reply, error)

@@ -1,5 +1,5 @@
 {
-  "name": "russoroberto73",
+  "name": "sito-scuola-vibe",
   "version": "0.0.0",
   "private": true,
   "type": "module",
@@ -23,6 +23,7 @@
     "better-sqlite3": "^13.2.0",
     "fastify": "^4.28.1",
     "firebase": "^10.13.1",
+    "jose": "^5.10.0",
     "pinia": "^2.1.7",
     "vue": "^3.4.21",
     "vue-router": "^4.3.0",

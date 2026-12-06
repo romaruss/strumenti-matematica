@@ -1,15 +1,18 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, reactive, ref, watch } from 'vue'
 import GameLayout from '@/components/game/GameLayout.vue'
 import GameControls from '@/components/game/GameControls.vue'
-import TimeBar from '@/components/game/TimeBar.vue'
-import ProgressDots from '@/components/game/ProgressDots.vue'
+import GamePlayerPanel from '@/components/game/GamePlayerPanel.vue'
+import GameResultsOverlay from '@/components/game/GameResultsOverlay.vue'
+import GameScoreSummary from '@/components/game/GameScoreSummary.vue'
 import ResultsTable from '@/components/game/ResultsTable.vue'
+import ChallengeToggle from '@/components/game/ChallengeToggle.vue'
+import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
 import SoundToggle from '@/components/ui/SoundToggle.vue'
-import { useGameTimer } from '@/composables/useGameTimer'
-import { useSound } from '@/composables/useSound'
+import { useGameFocus } from '@/composables/useGameFocus'
+import { useQuizDuel } from '@/composables/useQuizDuel'
 import { usePersistentState } from '@/composables/usePersistentState'
 import {
   generateOperation,
@@ -25,6 +28,7 @@ interface Config {
   operationsCount: number
   digitalAnswer: boolean
   gameTimer: number
+  challenge: boolean
 }
 
 const defaultConfig: Config = {
@@ -34,9 +38,20 @@ const defaultConfig: Config = {
   operationsCount: 5,
   digitalAnswer: false,
   gameTimer: 10,
+  challenge: false,
 }
 
 const config = usePersistentState<Config>('operazioni-config', defaultConfig)
+if (typeof config.value.challenge !== 'boolean') {
+  config.value.challenge = false
+}
+
+watch(
+  () => config.value.challenge,
+  (challenge) => {
+    if (challenge) config.value.digitalAnswer = true
+  },
+)
 
 const sectionKeys = ['Addizioni', 'Sottrazioni', 'Moltiplicazioni', 'Divisioni'] as const
 
@@ -69,16 +84,31 @@ const configOptions: Record<keyof SelectedOptions, { name: string; label: string
 }
 
 const showConfig = ref(false)
-const gameStarted = ref(false)
-const finished = ref(false)
-const currentOperation = ref<Operation | null>(null)
-const extractedOperations = ref<Operation[]>([])
-const userAnswer = ref('')
-const progressArray = ref<string[]>([])
+const showResults = ref(false)
+const answers = reactive<Record<number, string>>({ 0: '', 1: '' })
+const duel = computed(() => config.value.challenge === true)
+const allowPlusKey = computed(
+  () =>
+    config.value.sectionEnabled.Divisioni &&
+    config.value.selectedOptions.Divisioni.includes('DivResto'),
+)
+const { setFocused } = useGameFocus()
 
-const sound = useSound()
-const timer = useGameTimer({ onTimeout: handleTimeout })
-const { remaining, progress } = timer
+const {
+  questions,
+  started,
+  finished,
+  players,
+  activePlayers,
+  start,
+  stop,
+  submitAnswer,
+  continuePlayer,
+} = useQuizDuel<Operation>({
+  getDuration: () => config.value.gameTimer,
+  getSoundEnabled: () => config.value.enableSound,
+  getPlayerCount: () => (config.value.challenge === true ? 2 : 1),
+})
 
 const columns = [
   { key: 'expression', label: 'Operazione' },
@@ -86,10 +116,36 @@ const columns = [
 ]
 
 const resultRows = computed(() =>
-  extractedOperations.value.map((op) => ({
-    expression: op.expression,
-    answer: op.correctAnswer,
+  questions.value.map((operation) => ({
+    expression: operation.expression,
+    answer: operation.correctAnswer,
   })),
+)
+
+watch(
+  () => players[0].current,
+  () => {
+    answers[0] = ''
+  },
+)
+
+watch(
+  () => players[1].current,
+  () => {
+    answers[1] = ''
+  },
+)
+
+watch(finished, (value) => {
+  showResults.value = value
+})
+
+watch(
+  [started, showResults],
+  ([playing, results]) => {
+    setFocused(playing || results)
+  },
+  { immediate: true },
 )
 
 function isChildDisabled(key: keyof SelectedOptions, optionName: string): boolean {
@@ -124,36 +180,12 @@ function toggleConfig() {
 }
 
 function startGame() {
+  showResults.value = false
   resetOperations()
-  gameStarted.value = true
-  finished.value = false
-  extractedOperations.value = []
-  progressArray.value = Array(config.value.operationsCount).fill('pending')
-  userAnswer.value = ''
-  nextOperation()
-}
-
-function nextOperation() {
-  if (extractedOperations.value.length >= config.value.operationsCount) {
-    endGame()
-    return
-  }
-  const operation = generateOperation(config.value.selectedOptions)
-  currentOperation.value = operation
-  extractedOperations.value.push(operation)
-  progressArray.value[extractedOperations.value.length - 1] = 'active'
-  userAnswer.value = ''
-  if (config.value.enableSound) sound.play()
-  timer.start(config.value.gameTimer)
-}
-
-function handleTimeout() {
-  if (!gameStarted.value) return
-  const index = extractedOperations.value.length - 1
-  if (index >= 0 && progressArray.value[index] === 'active') {
-    progressArray.value[index] = 'incomplete'
-  }
-  nextOperation()
+  const operations = Array.from({ length: config.value.operationsCount }, () =>
+    generateOperation(config.value.selectedOptions),
+  )
+  start(operations)
 }
 
 function normalize(value: number | string | null): string {
@@ -162,32 +194,18 @@ function normalize(value: number | string | null): string {
     .trim()
 }
 
-function submitAnswer() {
-  if (!currentOperation.value || !gameStarted.value) return
-  if (!userAnswer.value.trim()) return
-  timer.stop()
-  const index = extractedOperations.value.length - 1
-  const correct =
-    normalize(userAnswer.value) === normalize(currentOperation.value.correctAnswer)
-  progressArray.value[index] = correct ? 'correct' : 'incorrect'
-  nextOperation()
+function submit(playerId: number) {
+  const player = players[playerId]
+  if (!player.current || !started.value || !answers[playerId].trim()) return
+  const correct = normalize(answers[playerId]) === normalize(player.current.correctAnswer)
+  submitAnswer(playerId, correct)
 }
 
 function stopGame() {
-  timer.stop()
-  gameStarted.value = false
-  currentOperation.value = null
-  progressArray.value = Array(config.value.operationsCount).fill('pending')
-}
-
-function endGame() {
-  timer.stop()
-  gameStarted.value = false
-  finished.value = true
+  stop()
 }
 
 function restartGame() {
-  finished.value = false
   startGame()
 }
 </script>
@@ -199,7 +217,7 @@ function restartGame() {
     subtitle="Addizioni, sottrazioni, moltiplicazioni e divisioni a tempo"
   >
     <template #actions>
-      <GameButton variant="secondary" :disabled="gameStarted" @click="toggleConfig">
+      <GameButton variant="secondary" :disabled="started" @click="toggleConfig">
         ⚙️ Configurazione
       </GameButton>
     </template>
@@ -261,57 +279,96 @@ function restartGame() {
             <SoundToggle v-model="config.enableSound" />
           </div>
         </div>
+
+        <div class="mt-4">
+          <ChallengeToggle v-model="config.challenge" />
+          <p v-if="config.challenge" class="mt-2 text-sm text-slate-500">
+            In modalità Sfida la risposta digitale è sempre attiva per entrambi i giocatori.
+          </p>
+          <p v-else-if="!config.digitalAnswer" class="mt-2 text-sm text-slate-500">
+            Attiva “Risposta digitale” per feedback immediato e punteggio.
+          </p>
+        </div>
       </ConfigPanel>
     </template>
 
-    <div class="flex min-h-[220px] flex-col items-center justify-center gap-4 text-center">
-      <template v-if="gameStarted && currentOperation">
-        <div class="animate-pop font-display text-5xl font-bold text-slate-800 sm:text-6xl">
-          {{ currentOperation.expression }}
-        </div>
-        <div v-if="config.digitalAnswer" class="mt-2 flex w-full max-w-md items-center gap-2">
-          <input
-            v-model="userAnswer"
-            class="fun-input text-center"
-            type="text"
-            placeholder="Inserisci il risultato"
-            @keyup.enter="submitAnswer"
+    <div class="grid h-full min-h-0 gap-2" :class="duel ? 'lg:grid-cols-2' : ''">
+      <GamePlayerPanel
+        v-for="player in activePlayers"
+        :key="player.id"
+        :player="player"
+        :label="duel ? `Giocatore ${player.id + 1}` : 'Giocatore'"
+        :duel="duel"
+        timer-variant="green"
+        shape="dot"
+        @continue="continuePlayer(player.id)"
+      >
+        <template v-if="player.current">
+          <div class="animate-pop font-display text-5xl font-bold text-slate-800 sm:text-6xl">
+            {{ player.current.expression }}
+          </div>
+          <div
+            v-if="config.digitalAnswer || duel"
+            class="mt-2 flex w-full max-w-md items-center gap-2"
+          >
+            <input
+              v-model="answers[player.id]"
+              class="fun-input text-center"
+              type="text"
+              inputmode="none"
+              placeholder="Inserisci il risultato"
+              @keyup.enter="submit(player.id)"
+            />
+            <GameButton
+              variant="primary"
+              :disabled="!answers[player.id]"
+              @click="submit(player.id)"
+            >
+              Invio
+            </GameButton>
+          </div>
+          <TouchKeyboard
+            v-if="(config.digitalAnswer || duel) && !player.feedback"
+            v-model="answers[player.id]"
+            layout="numeric"
+            :allow-plus="allowPlusKey"
           />
-          <GameButton variant="primary" :disabled="!userAnswer" @click="submitAnswer">
-            Invio
-          </GameButton>
+          <p v-else-if="!config.digitalAnswer && !duel" class="text-sm text-slate-500">
+            Risolvi a mente: il tempo scorre!
+          </p>
+        </template>
+        <div v-else-if="player.finished" class="text-xl font-bold text-brand-700">
+          ✅ Giocata completata!
         </div>
-      </template>
-      <div v-else-if="finished" class="text-2xl font-bold text-brand-700">
-        🎉 Complimenti, hai finito!
-      </div>
-      <div v-else class="text-lg text-slate-500">Premi <strong>Inizia</strong> per cominciare! 🚀</div>
+        <div v-else class="text-lg text-slate-500">
+          Premi <strong>Inizia</strong> per cominciare! 🚀
+        </div>
+      </GamePlayerPanel>
     </div>
-
-    <template #timer>
-      <div class="flex items-center gap-3">
-        <span class="text-xl">⏱️</span>
-        <TimeBar :progress="progress" variant="green" />
-        <span class="w-10 text-right font-bold text-slate-600">{{ remaining }}s</span>
-      </div>
-    </template>
-
-    <template #progress>
-      <ProgressDots :statuses="progressArray" shape="dot" />
-    </template>
 
     <template #controls>
       <GameControls
-        :started="gameStarted"
+        :started="started"
         :finished="finished"
         @start="startGame"
         @stop="stopGame"
         @restart="restartGame"
-      />
+      >
+        <GameButton v-if="finished" variant="secondary" size="lg" @click="showResults = true">
+          📊 Risultati
+        </GameButton>
+      </GameControls>
     </template>
 
     <template #results>
-      <ResultsTable v-if="finished" title="Risultati" :columns="columns" :rows="resultRows" />
+      <GameResultsOverlay
+        :open="showResults"
+        title="Risultati operazioni"
+        @close="showResults = false"
+      >
+        <GameScoreSummary :players="activePlayers" :duel="duel" />
+        <ResultsTable title="Risposte corrette" :columns="columns" :rows="resultRows" />
+      </GameResultsOverlay>
     </template>
   </GameLayout>
 </template>

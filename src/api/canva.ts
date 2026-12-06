@@ -1,4 +1,6 @@
 import type { ActivityDefinition, ActivityMetadata } from '@shared/schema'
+import { getIdToken } from 'firebase/auth'
+import { firebaseAuth } from '@/lib/firebase'
 
 export interface CanvaStatus {
   configured: boolean
@@ -60,6 +62,14 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   const headers = new Headers(init?.headers)
   headers.set('Content-Type', 'application/json')
   if (adminToken) headers.set('X-Canva-Admin-Token', adminToken)
+  if (firebaseAuth?.currentUser) {
+    try {
+      const token = await getIdToken(firebaseAuth.currentUser, true)
+      headers.set('Authorization', `Bearer ${token}`)
+    } catch {
+      /* richiesta senza token Firebase */
+    }
+  }
 
   const response = await fetch(url, {
     ...init,

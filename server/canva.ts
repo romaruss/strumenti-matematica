@@ -130,6 +130,8 @@ export interface CanvaImportInput {
   subject?: ActivityMetadata['subject']
   grade?: number[]
   tags?: string[]
+  authorId?: string
+  isPublished?: boolean
 }
 
 export interface CanvaImportResult {
@@ -617,7 +619,7 @@ function createCanvaActivity(
 
   return {
     id: randomUUID(),
-    authorId: 'local',
+    authorId: input.authorId ?? 'local',
     createdAt: stamp,
     updatedAt: stamp,
     layout: { colsSpan: 2, rowsSpan: 4 },
@@ -626,7 +628,7 @@ function createCanvaActivity(
       subject: input.subject ?? 'altro',
       grade: input.grade?.length ? [...input.grade].sort((a, b) => a - b) : [1],
       tags: input.tags?.length ? input.tags : ['canva'],
-      isPublished: true,
+      isPublished: input.isPublished ?? true,
     },
     payload: {
       type: 'canva_design',

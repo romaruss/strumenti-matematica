@@ -1,5 +1,19 @@
 import { z } from 'zod'
 
+export const SubjectSchema = z.enum([
+  'matematica',
+  'italiano',
+  'storia',
+  'geografia',
+  'scienze',
+  'inglese',
+  'coding',
+  'logica',
+  'altro',
+])
+
+export const GradeSchema = z.number().int().min(1).max(5)
+
 export const ActivityLayoutSchema = z.object({
   colsSpan: z.union([z.literal(1), z.literal(2)]),
   rowsSpan: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
@@ -7,8 +21,8 @@ export const ActivityLayoutSchema = z.object({
 
 export const ActivityMetadataSchema = z.object({
   title: z.string().min(3).max(80),
-  subject: z.enum(['matematica', 'italiano', 'scienze', 'coding', 'logica', 'altro']),
-  grade: z.array(z.number().int().min(1).max(5)).min(1),
+  subject: SubjectSchema,
+  grade: z.array(GradeSchema).min(1),
   tags: z.array(z.string()).default([]),
   isPublished: z.boolean().default(false),
 })
@@ -208,6 +222,9 @@ export const SheetSchema = z.object({
   createdAt: z.string().datetime(),
   updatedAt: z.string().datetime(),
   title: z.string().min(3).max(120),
+  subject: SubjectSchema.default('matematica'),
+  grade: z.array(GradeSchema).min(1).default([1, 2, 3, 4, 5]),
+  isPublished: z.boolean().default(true),
   pages: z.array(SheetPageSchema).min(1),
 })
 
@@ -216,8 +233,12 @@ export const SheetInputSchema = SheetSchema.omit({
   authorId: true,
   createdAt: true,
   updatedAt: true,
+}).extend({
+  isPublished: z.boolean().default(false),
 })
 
+export type Subject = z.infer<typeof SubjectSchema>
+export type Grade = z.infer<typeof GradeSchema>
 export type ActivityLayout = z.infer<typeof ActivityLayoutSchema>
 export type ActivityMetadata = z.infer<typeof ActivityMetadataSchema>
 export type ActivityPayload = z.infer<typeof ActivityPayloadSchema>

@@ -1,6 +1,8 @@
 import Fastify from 'fastify'
 import cors from '@fastify/cors'
 import { registerActivityRoutes } from './routes/activities'
+import { registerAdminRoutes } from './routes/admin'
+import { registerAuthRoutes } from './routes/auth'
 import { registerCanvaRoutes } from './routes/canva'
 import { registerSheetRoutes } from './routes/sheets'
 import { seedExtraSamples, seedIfEmpty } from './seed'
@@ -11,6 +13,8 @@ await app.register(cors, { origin: true })
 
 app.get('/api/health', async () => ({ ok: true }))
 
+await registerAuthRoutes(app)
+await registerAdminRoutes(app)
 await registerActivityRoutes(app)
 await registerSheetRoutes(app)
 await registerCanvaRoutes(app)

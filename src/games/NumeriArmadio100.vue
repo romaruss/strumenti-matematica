@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, watch } from 'vue'
 import GameLayout from '@/components/game/GameLayout.vue'
 import GameControls from '@/components/game/GameControls.vue'
+import GameResultsOverlay from '@/components/game/GameResultsOverlay.vue'
 import TimeBar from '@/components/game/TimeBar.vue'
 import ProgressDots from '@/components/game/ProgressDots.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
 import SoundToggle from '@/components/ui/SoundToggle.vue'
+import { useGameFocus } from '@/composables/useGameFocus'
 import { useGameTimer } from '@/composables/useGameTimer'
 import { useSound } from '@/composables/useSound'
 import { usePersistentState } from '@/composables/usePersistentState'
@@ -24,6 +26,7 @@ const config = usePersistentState<Config>('armadio-config', {
 })
 
 const showConfig = ref(false)
+const showResults = ref(false)
 const gameStarted = ref(false)
 const finished = ref(false)
 const resultShown = ref(false)
@@ -31,10 +34,23 @@ const used = ref<boolean[]>(Array(100).fill(false))
 const highlight = ref(-1)
 const extractedDots = ref<number[]>([])
 const progressArray = ref<string[]>([])
+const { setFocused } = useGameFocus()
 
 const sound = useSound()
 const timer = useGameTimer({ onTimeout: gameCycle })
 const { remaining, progress } = timer
+
+watch(finished, (value) => {
+  showResults.value = value
+})
+
+watch(
+  [gameStarted, showResults],
+  ([playing, results]) => {
+    setFocused(playing || results)
+  },
+  { immediate: true },
+)
 
 function isRed(index: number): boolean {
   return highlight.value === index || (resultShown.value && used.value[index])
@@ -144,7 +160,7 @@ function toggleConfig() {
       </ConfigPanel>
     </template>
 
-    <div class="mx-auto grid max-w-2xl grid-cols-10 gap-1 sm:gap-1.5">
+    <div class="mx-auto my-auto grid max-w-2xl grid-cols-10 gap-1 sm:gap-1.5">
       <div
         v-for="(_, index) in 100"
         :key="index"
@@ -178,22 +194,29 @@ function toggleConfig() {
         @start="startGame"
         @stop="stopGame"
         @restart="restartGame"
-      />
+      >
+        <GameButton v-if="finished" variant="secondary" size="lg" @click="showResults = true">
+          📊 Risultati
+        </GameButton>
+      </GameControls>
     </template>
 
     <template #results>
-      <div
-        v-if="finished"
-        class="mt-6 rounded-4xl bg-white p-6 text-center shadow-fun ring-1 ring-brand-100"
+      <GameResultsOverlay
+        :open="showResults"
+        title="Risultati estrazione"
+        @close="showResults = false"
       >
-        <p class="text-xl font-bold text-brand-700">🎉 Estrazione completata!</p>
-        <GameButton v-if="!resultShown" variant="warning" class="mt-4" @click="revealResults">
-          👀 Mostra i numeri
-        </GameButton>
-        <p v-if="resultShown" class="mt-4 text-lg font-semibold text-slate-600">
-          Numeri estratti: {{ extractedDots.map((n) => n + 1).join(', ') }}
-        </p>
-      </div>
+        <div class="text-center">
+          <p class="text-xl font-bold text-brand-700">🎉 Estrazione completata!</p>
+          <GameButton v-if="!resultShown" variant="warning" class="mt-4" @click="revealResults">
+            👀 Mostra i numeri
+          </GameButton>
+          <p v-if="resultShown" class="mt-4 text-lg font-semibold text-slate-600">
+            Numeri estratti: {{ extractedDots.map((n) => n + 1).join(', ') }}
+          </p>
+        </div>
+      </GameResultsOverlay>
     </template>
   </GameLayout>
 </template>

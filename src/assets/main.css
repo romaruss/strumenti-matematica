@@ -47,6 +47,20 @@
   }
 }
 
+body.game-focus {
+  overflow: hidden;
+}
+
+.game-focus .game-player-panel {
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0.75rem;
+}
+
+.game-focus .game-player-panel > header {
+  margin-bottom: 0.25rem;
+}
+
 /* Scrollbar morbida */
 ::-webkit-scrollbar {
   width: 12px;

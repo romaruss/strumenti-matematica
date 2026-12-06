@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Strumenti didattici">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#8b5cf6" />
+      <stop offset="1" stop-color="#60a5fa" />
+    </linearGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#bg)" />
+  <path d="M12 21c7-3 14-3 20 1v25c-6-4-13-4-20-1V21Z" fill="#fffdf8" />
+  <path d="M52 21c-7-3-14-3-20 1v25c6-4 13-4 20-1V21Z" fill="#fef3c7" />
+  <path d="M32 22v25" stroke="#7c3aed" stroke-width="2.5" stroke-linecap="round" />
+  <path d="m32 8 2.4 5.2 5.6.6-4.2 3.8 1.2 5.6L32 20.4l-5 2.8 1.2-5.6L24 13.8l5.6-.6L32 8Z" fill="#fbbf24" stroke="#fffdf8" stroke-width="1.4" stroke-linejoin="round" />
+</svg>

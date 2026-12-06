@@ -9,6 +9,13 @@ export const db = new Database(dbPath)
 db.pragma('journal_mode = WAL')
 
 db.exec(`
+  CREATE TABLE IF NOT EXISTS users (
+    uid TEXT PRIMARY KEY,
+    role TEXT NOT NULL DEFAULT 'registered',
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
   CREATE TABLE IF NOT EXISTS activities (
     id TEXT PRIMARY KEY,
     title TEXT NOT NULL,

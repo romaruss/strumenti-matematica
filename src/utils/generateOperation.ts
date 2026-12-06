@@ -137,10 +137,10 @@ function generateAdd100(opts: SelectedOptions): Operation {
   const secondTens = opts.Addizioni.includes('SecondAddendTens')
   const thirdTens = opts.Addizioni.includes('ThirdAddendTens')
 
-  let a1 = 1
-  let a2 = 1
+  let a1: number
+  let a2: number
   let a3 = 0
-  let expression = ''
+  let expression: string
   let attempts = 0
 
   do {
@@ -216,7 +216,7 @@ function generateMultTab(): Operation {
 }
 
 function generateMultNoCarry(): Operation {
-  let factor1: number, factor2: number, expression: string, tens: number, units: number
+  let factor1: number, factor2: number, tens: number, units: number
   do {
     factor2 = getRandomNumber(2, 9)
     tens = getRandomNumber(1, 9)
@@ -224,12 +224,12 @@ function generateMultNoCarry(): Operation {
     factor1 = tens * 10 + units
   } while (tens * factor2 >= 10 || units * factor2 >= 10 || isDuplicate(`${factor1} × ${factor2}`))
 
-  expression = `${factor1} × ${factor2}`
+  const expression = `${factor1} × ${factor2}`
   return { expression, correctAnswer: factor1 * factor2 }
 }
 
 function generateMultCarry(): Operation {
-  let factor1: number, factor2: number, expression: string, tens: number, units: number
+  let factor1: number, factor2: number, tens: number, units: number
   do {
     factor2 = getRandomNumber(2, 9)
     tens = getRandomNumber(1, 9)
@@ -237,7 +237,7 @@ function generateMultCarry(): Operation {
     factor1 = tens * 10 + units
   } while ((tens * factor2 < 10 && units * factor2 < 10) || isDuplicate(`${factor1} × ${factor2}`))
 
-  expression = `${factor1} × ${factor2}`
+  const expression = `${factor1} × ${factor2}`
   return { expression, correctAnswer: factor1 * factor2 }
 }
 

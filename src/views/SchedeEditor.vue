@@ -11,10 +11,14 @@ import {
 import { schedeApi } from '@/api/schede'
 import GameButton from '@/components/ui/GameButton.vue'
 import A4Page from '@/components/schede/A4Page.vue'
+import { GRADE_OPTIONS, SUBJECTS, SUBJECT_LABELS } from '@/config/subjects'
+import { useAuthStore } from '@/stores/auth'
 import '@/assets/schede.css'
 
 const route = useRoute()
+const auth = useAuthStore()
 const id = computed(() => route.params.id as string)
+const canPublish = computed(() => auth.canAccess('premium'))
 
 const sheet = ref<Sheet | null>(null)
 const activities = ref<ActivityDefinition[]>([])
@@ -22,6 +26,27 @@ const loading = ref(true)
 const saving = ref(false)
 const error = ref('')
 const notice = ref('')
+
+const filteredActivities = computed(() => {
+  const current = sheet.value
+  if (!current) return []
+  return activities.value.filter(
+    (activity) =>
+      activity.metadata.subject === current.subject &&
+      activity.metadata.grade.some((grade) => current.grade.includes(grade)),
+  )
+})
+
+function toggleGrade(value: number) {
+  if (!sheet.value) return
+  const index = sheet.value.grade.indexOf(value)
+  if (index >= 0) {
+    if (sheet.value.grade.length > 1) sheet.value.grade.splice(index, 1)
+    return
+  }
+  sheet.value.grade.push(value)
+  sheet.value.grade.sort((a, b) => a - b)
+}
 
 async function load() {
   loading.value = true
@@ -138,7 +163,13 @@ async function save() {
   error.value = ''
   notice.value = ''
 
-  const input: SheetInput = { title: sheet.value.title, pages: sheet.value.pages }
+  const input: SheetInput = {
+    title: sheet.value.title,
+    subject: sheet.value.subject,
+    grade: [...sheet.value.grade],
+    isPublished: sheet.value.isPublished,
+    pages: sheet.value.pages,
+  }
   const parsed = SheetInputSchema.safeParse(input)
   if (!parsed.success) {
     error.value = parsed.error.issues
@@ -185,13 +216,60 @@ onBeforeUnmount(() => {
           </RouterLink>
           <div class="flex flex-wrap gap-2">
             <GameButton variant="secondary" @click="addPage">＋ Pagina</GameButton>
-            <GameButton variant="secondary" @click="printSheet">🖨 Stampa / PDF</GameButton>
+            <GameButton v-if="canPublish" variant="secondary" @click="printSheet">
+              🖨 Stampa / PDF
+            </GameButton>
             <GameButton variant="primary" :disabled="saving" @click="save">
               {{ saving ? 'Salvataggio…' : '💾 Salva' }}
             </GameButton>
           </div>
         </div>
         <input v-model="sheet.title" class="fun-input max-w-xl" maxlength="120" />
+        <div class="flex flex-wrap items-end gap-4">
+          <label class="min-w-44">
+            <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-400">
+              Materia
+            </span>
+            <select v-model="sheet.subject" class="fun-input max-w-xs">
+              <option v-for="option in SUBJECTS" :key="option.value" :value="option.value">
+                {{ option.emoji }} {{ option.label }}
+              </option>
+            </select>
+          </label>
+          <div>
+            <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-400">
+              Classi
+            </span>
+            <div class="flex flex-wrap gap-2">
+              <button
+                v-for="value in GRADE_OPTIONS"
+                :key="value"
+                type="button"
+                class="rounded-full px-3 py-1.5 text-sm font-bold transition"
+                :class="
+                  sheet.grade.includes(value)
+                    ? 'bg-brand-500 text-white'
+                    : 'bg-white text-slate-500 ring-1 ring-brand-200 hover:bg-brand-50'
+                "
+                @click="toggleGrade(value)"
+              >
+                {{ value }}ª
+              </button>
+            </div>
+          </div>
+          <label class="flex items-center gap-2 pb-2">
+            <input
+              v-model="sheet.isPublished"
+              type="checkbox"
+              class="fun-check"
+              :disabled="!canPublish"
+            />
+            <span class="font-semibold text-slate-700">Pubblicata nel catalogo</span>
+          </label>
+        </div>
+        <p v-if="!canPublish" class="text-xs text-slate-400">
+          La pubblicazione è riservata agli utenti Premium.
+        </p>
         <p v-if="notice" class="text-sm font-semibold text-fun-green">{{ notice }}</p>
       </header>
 
@@ -234,13 +312,13 @@ onBeforeUnmount(() => {
               spostarla e ◢ per ridimensionarla.
             </p>
 
-            <p v-if="activities.length === 0" class="text-sm text-slate-500">
-              Nessuna attività disponibile.
+            <p v-if="filteredActivities.length === 0" class="text-sm text-slate-500">
+              Nessuna attività disponibile per questa materia e classe.
             </p>
 
             <ul class="space-y-2">
               <li
-                v-for="activity in activities"
+                v-for="activity in filteredActivities"
                 :key="activity.id"
                 class="flex items-center justify-between gap-2 rounded-2xl bg-brand-50 p-2.5"
               >
@@ -249,9 +327,8 @@ onBeforeUnmount(() => {
                     {{ activity.metadata.title }}
                   </p>
                   <p class="text-xs text-slate-400">
-                    {{ activity.metadata.subject }} · {{ activity.layout.colsSpan }}×{{
-                      activity.layout.rowsSpan
-                    }}
+                    {{ SUBJECT_LABELS[activity.metadata.subject] }} ·
+                    {{ activity.layout.colsSpan }}×{{ activity.layout.rowsSpan }}
                   </p>
                 </div>
                 <GameButton variant="secondary" size="sm" @click="addActivity(activity)">

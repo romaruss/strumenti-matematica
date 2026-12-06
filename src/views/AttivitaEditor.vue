@@ -11,6 +11,8 @@ import {
 import { schedeApi } from '@/api/schede'
 import GameButton from '@/components/ui/GameButton.vue'
 import ActivityRenderer from '@/components/schede/ActivityRenderer.vue'
+import { GRADE_OPTIONS, SUBJECTS } from '@/config/subjects'
+import { useAuthStore } from '@/stores/auth'
 
 type SupportedType =
   | 'arithmetic_grid'
@@ -50,11 +52,14 @@ function uid(): string {
 
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
+
+const canPublish = computed(() => auth.canAccess('premium'))
 
 const id = computed(() => (route.params.id as string | undefined) ?? '')
 const isEdit = computed(() => Boolean(id.value))
 
-const gradeOptions = [1, 2, 3, 4, 5]
+const gradeOptions = GRADE_OPTIONS
 
 const typeCards: { value: SupportedType; emoji: string; label: string; description: string }[] = [
   {
@@ -471,12 +476,9 @@ onMounted(load)
             <label class="block">
               <span class="mb-1 block font-semibold text-slate-700">Materia</span>
               <select v-model="form.subject" class="fun-input">
-                <option value="matematica">Matematica</option>
-                <option value="italiano">Italiano</option>
-                <option value="scienze">Scienze</option>
-                <option value="coding">Coding</option>
-                <option value="logica">Logica</option>
-                <option value="altro">Altro</option>
+                <option v-for="option in SUBJECTS" :key="option.value" :value="option.value">
+                  {{ option.emoji }} {{ option.label }}
+                </option>
               </select>
             </label>
 
@@ -501,9 +503,17 @@ onMounted(load)
           </div>
 
           <label class="flex items-center gap-2">
-            <input v-model="form.isPublished" type="checkbox" class="fun-check" />
+            <input
+              v-model="form.isPublished"
+              type="checkbox"
+              class="fun-check"
+              :disabled="!canPublish"
+            />
             <span class="font-semibold text-slate-700">Pubblicata nel catalogo</span>
           </label>
+          <p v-if="!canPublish" class="text-xs text-slate-400">
+            La pubblicazione è riservata agli utenti Premium.
+          </p>
         </div>
 
         <fieldset class="rounded-3xl bg-brand-50 p-4">
