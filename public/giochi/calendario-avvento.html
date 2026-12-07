@@ -3892,12 +3892,6 @@
             loadState();
             createSnowflakes();
             renderVillage();
-
-            const params = new URLSearchParams(window.location.search);
-            const requestedDay = Number(params.get('giorno') ?? params.get('day'));
-            if (Number.isInteger(requestedDay) && requestedDay >= 1 && requestedDay <= 24) {
-                window.setTimeout(() => openDayModal(requestedDay), 150);
-            }
         });
     </script>
 </body>

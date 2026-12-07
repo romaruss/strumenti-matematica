@@ -51,6 +51,11 @@ const router = createRouter({
       component: () => import('@/games/IndovinaCaratteristicheVerbo.vue'),
     },
     {
+      path: '/gioco/:slug',
+      name: 'gioco-catalogo',
+      component: () => import('@/views/CatalogGameView.vue'),
+    },
+    {
       path: '/calendario-avvento',
       name: 'calendario-avvento',
       component: () => import('@/views/CalendarioAvvento.vue'),

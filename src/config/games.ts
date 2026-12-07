@@ -1,5 +1,5 @@
 import type { Subject } from '@shared/schema'
-import { CALENDAR_GAMES } from './calendarGames'
+import { CATALOG_GAMES } from './catalogGames'
 import { subjectGradient } from './subjects'
 
 export interface GameDefinition {
@@ -12,11 +12,11 @@ export interface GameDefinition {
   grade: [number, ...number[]]
 }
 
-const calendarGames: GameDefinition[] = CALENDAR_GAMES.map((game) => ({
-  to: `/calendario-avvento?giorno=${game.day}`,
+const catalogGames: GameDefinition[] = CATALOG_GAMES.map((game) => ({
+  to: `/gioco/${game.slug}`,
   emoji: game.emoji,
   title: game.title,
-  description: `Giorno ${game.day} · ${game.description}`,
+  description: game.description,
   color: subjectGradient(game.subject),
   subject: game.subject,
   grade: game.grade,
@@ -95,5 +95,5 @@ export const GAMES: GameDefinition[] = [
     subject: 'tema',
     grade: [1, 2, 3, 4, 5],
   },
-  ...calendarGames,
+  ...catalogGames,
 ]

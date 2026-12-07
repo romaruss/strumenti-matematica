@@ -68,7 +68,7 @@ export const SUBJECTS: SubjectOption[] = [
   {
     value: 'tema',
     label: 'Giochi a tema',
-    emoji: '🎄',
+    emoji: '🎲',
     gradient: 'from-fun-red to-fun-amber',
     badge: 'bg-fun-red/15 text-fun-red',
   },

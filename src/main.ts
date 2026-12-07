@@ -5,7 +5,10 @@ import { createPinia } from 'pinia'
 
 import App from './App.vue'
 import router from './router'
+import { preloadSound } from './composables/useSound'
 import { useAuthStore } from './stores/auth'
+
+preloadSound()
 
 const app = createApp(App)
 const pinia = createPinia()
