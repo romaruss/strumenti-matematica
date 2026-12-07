@@ -13,9 +13,10 @@ const filteredGames = computed(() =>
   GAMES.filter((game) => matchesCatalogFilters(game, subject.value, grade.value)),
 )
 
-const title = computed(() =>
-  subject.value ? `Giochi di ${subjectName.value}` : 'Scegli un gioco!',
-)
+const title = computed(() => {
+  if (subject.value === 'tema') return 'Giochi a tema'
+  return subject.value ? `Giochi di ${subjectName.value}` : 'Scegli un gioco!'
+})
 
 const subtitle = computed(() => {
   const parts: string[] = []
@@ -67,6 +68,8 @@ const schedeLink = computed(() => {
         :title="game.title"
         :description="game.description"
         :color="game.color"
+        :subject="game.subject"
+        :grade="game.grade"
       />
     </div>
 

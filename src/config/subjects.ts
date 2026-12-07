@@ -66,6 +66,13 @@ export const SUBJECTS: SubjectOption[] = [
     badge: 'bg-fun-orange/15 text-fun-orange',
   },
   {
+    value: 'tema',
+    label: 'Giochi a tema',
+    emoji: '🎄',
+    gradient: 'from-fun-red to-fun-amber',
+    badge: 'bg-fun-red/15 text-fun-red',
+  },
+  {
     value: 'altro',
     label: 'Altro',
     emoji: '✨',
@@ -74,7 +81,7 @@ export const SUBJECTS: SubjectOption[] = [
   },
 ]
 
-export const MENU_SUBJECTS = SUBJECTS.slice(0, 6)
+export const MENU_SUBJECTS = SUBJECTS.filter((subject) => subject.value !== 'altro')
 
 export const SUBJECT_LABELS = Object.fromEntries(
   SUBJECTS.map((subject) => [subject.value, subject.label]),
@@ -84,6 +91,13 @@ export const GRADE_OPTIONS = [1, 2, 3, 4, 5]
 
 export function subjectLabel(subject: Subject): string {
   return SUBJECT_LABELS[subject]
+}
+
+export function subjectGradient(subject: Subject): string {
+  return (
+    SUBJECTS.find((item) => item.value === subject)?.gradient ??
+    'from-brand-500 to-fun-pink'
+  )
 }
 
 export function gradeLabel(grades: number[]): string {

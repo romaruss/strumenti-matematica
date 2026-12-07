@@ -9,6 +9,7 @@ export const SubjectSchema = z.enum([
   'inglese',
   'coding',
   'logica',
+  'tema',
   'altro',
 ])
 
