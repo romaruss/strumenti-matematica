@@ -12,7 +12,7 @@ import GameButton from '@/components/ui/GameButton.vue'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useVerbGame } from '@/composables/useVerbGame'
 import {
-  buildVerbGuessOptions,
+  buildAllVerbGuessOptions,
   createDefaultVerbGuessConfig,
   verbConjugationGroup,
   VERB_CONJUGATION_GROUPS,
@@ -46,7 +46,7 @@ const {
     value.guessFields.length ? null : 'Seleziona almeno una caratteristica da indovinare.',
 })
 
-const guessOptions = computed(() => buildVerbGuessOptions(config.value))
+const guessOptions = buildAllVerbGuessOptions()
 const selections = reactive<GuessSelection[]>([
   { mode: '', tense: '', person: '', conjugation: '' },
   { mode: '', tense: '', person: '', conjugation: '' },
@@ -102,16 +102,16 @@ function resetSelection(playerId: number) {
   selections[playerId] = { mode: '', tense: '', person: '', conjugation: '' }
 }
 
+function choose(playerId: number, field: VerbGuessField, value: string) {
+  selections[playerId][field] = selections[playerId][field] === value ? '' : value
+}
+
 function conjugationLabel(conjugation: VerbConjugation): string {
   const group = verbConjugationGroup(conjugation)
   return VERB_CONJUGATION_GROUPS.find((item) => item.id === group)?.label ?? group
 }
 
-function isFieldCorrect(
-  playerId: number,
-  field: VerbGuessField,
-  question: VerbQuestion,
-): boolean {
+function isFieldCorrect(playerId: number, field: VerbGuessField, question: VerbQuestion): boolean {
   if (field === 'mode') return selections[playerId].mode === question.mode
   if (field === 'tense') return selections[playerId].tense === question.tense
   if (field === 'person') return selections[playerId].person === String(question.person)
@@ -187,61 +187,96 @@ function checkAnswer(playerId: number) {
             <p class="mt-1 text-slate-500">Quali caratteristiche ha questa forma?</p>
           </div>
 
-          <div class="grid w-full max-w-2xl gap-3 text-left sm:grid-cols-2">
-            <div v-if="config.guessFields.includes('mode')">
-              <label class="mb-1 block font-semibold text-slate-700">Modo</label>
-              <select v-model="selections[player.id].mode" class="fun-input">
-                <option value="" disabled>Seleziona il modo</option>
-                <option
+          <div
+            class="grid w-full gap-2 text-left"
+            :class="duel ? 'grid-cols-2' : 'grid-cols-2 lg:grid-cols-4'"
+          >
+            <div
+              v-if="config.guessFields.includes('mode')"
+              class="rounded-2xl bg-brand-50 p-2 sm:p-3"
+            >
+              <p class="mb-2 font-semibold text-slate-700">Modo</p>
+              <div class="max-h-32 space-y-1 overflow-y-auto pr-1">
+                <label
                   v-for="option in guessOptions.modes"
                   :key="option.value"
-                  :value="option.value"
+                  class="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-brand-100"
                 >
-                  {{ option.label }}
-                </option>
-              </select>
+                  <input
+                    type="checkbox"
+                    class="fun-check"
+                    :checked="selections[player.id].mode === option.value"
+                    @change="choose(player.id, 'mode', option.value)"
+                  />
+                  <span class="text-sm text-slate-700">{{ option.label }}</span>
+                </label>
+              </div>
             </div>
 
-            <div v-if="config.guessFields.includes('tense')">
-              <label class="mb-1 block font-semibold text-slate-700">Tempo</label>
-              <select v-model="selections[player.id].tense" class="fun-input">
-                <option value="" disabled>Seleziona il tempo</option>
-                <option
+            <div
+              v-if="config.guessFields.includes('tense')"
+              class="rounded-2xl bg-brand-50 p-2 sm:p-3"
+            >
+              <p class="mb-2 font-semibold text-slate-700">Tempo</p>
+              <div class="max-h-36 space-y-1 overflow-y-auto pr-1">
+                <label
                   v-for="option in guessOptions.tenses"
                   :key="option.value"
-                  :value="option.value"
+                  class="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-brand-100"
                 >
-                  {{ option.label }}
-                </option>
-              </select>
+                  <input
+                    type="checkbox"
+                    class="fun-check"
+                    :checked="selections[player.id].tense === option.value"
+                    @change="choose(player.id, 'tense', option.value)"
+                  />
+                  <span class="text-sm text-slate-700">{{ option.label }}</span>
+                </label>
+              </div>
             </div>
 
-            <div v-if="config.guessFields.includes('person')">
-              <label class="mb-1 block font-semibold text-slate-700">Persona</label>
-              <select v-model="selections[player.id].person" class="fun-input">
-                <option value="" disabled>Seleziona la persona</option>
-                <option
+            <div
+              v-if="config.guessFields.includes('person')"
+              class="rounded-2xl bg-brand-50 p-2 sm:p-3"
+            >
+              <p class="mb-2 font-semibold text-slate-700">Persona</p>
+              <div class="max-h-32 space-y-1 overflow-y-auto pr-1">
+                <label
                   v-for="option in guessOptions.persons"
                   :key="option.value"
-                  :value="String(option.value)"
+                  class="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-brand-100"
                 >
-                  {{ option.label }}
-                </option>
-              </select>
+                  <input
+                    type="checkbox"
+                    class="fun-check"
+                    :checked="selections[player.id].person === String(option.value)"
+                    @change="choose(player.id, 'person', String(option.value))"
+                  />
+                  <span class="text-sm text-slate-700">{{ option.label }}</span>
+                </label>
+              </div>
             </div>
 
-            <div v-if="config.guessFields.includes('conjugation')">
-              <label class="mb-1 block font-semibold text-slate-700">Coniugazione</label>
-              <select v-model="selections[player.id].conjugation" class="fun-input">
-                <option value="" disabled>Seleziona la coniugazione</option>
-                <option
+            <div
+              v-if="config.guessFields.includes('conjugation')"
+              class="rounded-2xl bg-brand-50 p-2 sm:p-3"
+            >
+              <p class="mb-2 font-semibold text-slate-700">Coniugazione</p>
+              <div class="max-h-32 space-y-1 overflow-y-auto pr-1">
+                <label
                   v-for="option in guessOptions.conjugations"
                   :key="option.value"
-                  :value="option.value"
+                  class="flex cursor-pointer items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-brand-100"
                 >
-                  {{ option.label }}
-                </option>
-              </select>
+                  <input
+                    type="checkbox"
+                    class="fun-check"
+                    :checked="selections[player.id].conjugation === option.value"
+                    @change="choose(player.id, 'conjugation', option.value)"
+                  />
+                  <span class="text-sm text-slate-700">{{ option.label }}</span>
+                </label>
+              </div>
             </div>
           </div>
 

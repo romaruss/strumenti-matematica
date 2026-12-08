@@ -375,6 +375,21 @@ export interface VerbGuessOptions {
   conjugations: { value: VerbConjugationGroup; label: string }[]
 }
 
+export function buildAllVerbGuessOptions(): VerbGuessOptions {
+  return {
+    modes: VERB_MODES.map((mode) => ({ value: mode.id, label: mode.label })),
+    tenses: VERB_TENSES.map((tense) => ({
+      value: tense.id,
+      label: `${VERB_MODE_LABELS[tense.mode]} ${tense.label.toLowerCase()}`,
+    })),
+    persons: VERB_PERSONS.map((person) => ({ value: person.id, label: person.label })),
+    conjugations: VERB_CONJUGATION_GROUPS.map((group) => ({
+      value: group.id,
+      label: group.label,
+    })),
+  }
+}
+
 export function buildVerbGuessOptions(config: VerbGameConfig): VerbGuessOptions {
   const modes = new Set(config.modes)
   const persons = new Set(config.persons)
