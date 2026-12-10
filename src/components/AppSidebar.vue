@@ -96,6 +96,15 @@ function isSubjectGamesActive(value: Subject) {
         </RouterLink>
         <RouterLink
           v-if="auth.canAccess('admin')"
+          to="/admin/giochi"
+          class="flex items-center gap-3 rounded-2xl px-3 py-2.5 font-semibold text-slate-600 transition hover:bg-brand-100 hover:text-brand-700"
+          active-class="bg-brand-100 text-brand-700"
+        >
+          <span class="text-xl">🎮</span>
+          <span>Visibilità giochi</span>
+        </RouterLink>
+        <RouterLink
+          v-if="auth.canAccess('admin')"
           to="/admin/utenti"
           class="flex items-center gap-3 rounded-2xl px-3 py-2.5 font-semibold text-slate-600 transition hover:bg-brand-100 hover:text-brand-700"
           active-class="bg-brand-100 text-brand-700"

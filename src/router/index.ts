@@ -1,6 +1,10 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import type { AccessRole } from '@shared/roles'
+import { GAMES } from '@/config/games'
 import { useAuthStore } from '@/stores/auth'
+import { useGameAccessStore } from '@/stores/gameAccess'
+
+const gameRoutes = new Set(GAMES.map((game) => game.to))
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -34,6 +38,11 @@ const router = createRouter({
       path: '/somme',
       name: 'somme',
       component: () => import('@/games/SommeAMemoria.vue'),
+    },
+    {
+      path: '/problemi-visivi',
+      name: 'problemi-visivi',
+      component: () => import('@/games/MathVisualGen.vue'),
     },
     {
       path: '/verbi-coniugazione',
@@ -95,6 +104,12 @@ const router = createRouter({
       component: () => import('@/views/AdminUsersView.vue'),
       meta: { minRole: 'admin' },
     },
+    {
+      path: '/admin/giochi',
+      name: 'admin-games',
+      component: () => import('@/views/AdminGamesView.vue'),
+      meta: { minRole: 'admin' },
+    },
   ],
 })
 
@@ -109,6 +124,15 @@ router.beforeEach(async (to) => {
     }
     if (!auth.canAccess(required)) {
       return { name: 'home', query: { denied: required } }
+    }
+  }
+
+  const isGameRoute = gameRoutes.has(to.path) || to.name === 'gioco-catalogo'
+  if (to.name === 'home' || isGameRoute) {
+    const gameAccess = useGameAccessStore()
+    await gameAccess.load()
+    if (isGameRoute && !gameAccess.canAccessGame(to.path)) {
+      return { name: 'home', query: { denied: gameAccess.levelFor(to.path) } }
     }
   }
 

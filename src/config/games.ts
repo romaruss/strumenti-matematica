@@ -60,6 +60,15 @@ export const GAMES: GameDefinition[] = [
     grade: [1, 2],
   },
   {
+    to: '/problemi-visivi',
+    emoji: '🧮',
+    title: 'Problemi visivi',
+    description: 'Genera schede di problemi matematici illustrati e stampabili.',
+    color: 'from-fun-blue to-fun-teal',
+    subject: 'matematica',
+    grade: [1, 2, 3, 4, 5],
+  },
+  {
     to: '/verbi-coniugazione',
     emoji: '✍️',
     title: 'Coniuga il verbo',

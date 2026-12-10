@@ -4,6 +4,7 @@ import { registerActivityRoutes } from './routes/activities'
 import { registerAdminRoutes } from './routes/admin'
 import { registerAuthRoutes } from './routes/auth'
 import { registerCanvaRoutes } from './routes/canva'
+import { registerGameRoutes } from './routes/games'
 import { registerSheetRoutes } from './routes/sheets'
 import { seedExtraSamples, seedIfEmpty } from './seed'
 
@@ -15,6 +16,7 @@ app.get('/api/health', async () => ({ ok: true }))
 
 await registerAuthRoutes(app)
 await registerAdminRoutes(app)
+await registerGameRoutes(app)
 await registerActivityRoutes(app)
 await registerSheetRoutes(app)
 await registerCanvaRoutes(app)

@@ -6,11 +6,17 @@ import CatalogFilters from '@/components/catalog/CatalogFilters.vue'
 import { GAMES } from '@/config/games'
 import { subjectLabel } from '@/config/subjects'
 import { matchesCatalogFilters, useCatalogFilters } from '@/composables/useCatalogFilters'
+import { useGameAccessStore } from '@/stores/gameAccess'
 
 const { subject, grade, hasFilters, subjectName, clear } = useCatalogFilters()
+const gameAccess = useGameAccessStore()
 
 const filteredGames = computed(() =>
-  GAMES.filter((game) => matchesCatalogFilters(game, subject.value, grade.value)),
+  GAMES.filter(
+    (game) =>
+      gameAccess.canAccessGame(game.to) &&
+      matchesCatalogFilters(game, subject.value, grade.value),
+  ),
 )
 
 const title = computed(() => {

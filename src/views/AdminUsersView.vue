@@ -72,9 +72,14 @@ onMounted(load)
           Gestisci i livelli di accesso senza conservare dati personali.
         </p>
       </div>
-      <RouterLink to="/schede">
-        <GameButton variant="ghost">← Schede</GameButton>
-      </RouterLink>
+      <div class="flex flex-wrap gap-2">
+        <RouterLink to="/admin/giochi">
+          <GameButton variant="ghost">🎮 Visibilità giochi</GameButton>
+        </RouterLink>
+        <RouterLink to="/schede">
+          <GameButton variant="ghost">← Schede</GameButton>
+        </RouterLink>
+      </div>
     </header>
 
     <p v-if="error" class="mb-4 rounded-2xl bg-fun-red/10 p-3 text-fun-red">{{ error }}</p>

@@ -1,8 +1,27 @@
 <script setup lang="ts">
 import VerbConfigFields from '@/components/game/VerbConfigFields.vue'
-import { VERB_GUESS_FIELDS, type VerbGuessConfig } from '@/utils/generateVerb'
+import {
+  VERB_GUESS_FIELDS,
+  type VerbGuessConfig,
+  type VerbGuessField,
+} from '@/utils/generateVerb'
 
 const config = defineModel<VerbGuessConfig>({ required: true })
+
+function toggleGuessField(field: VerbGuessField, event: Event) {
+  const checked = (event.target as HTMLInputElement).checked
+  const next = new Set(config.value.guessFields)
+
+  if (checked) next.add(field)
+  else next.delete(field)
+
+  if (field === 'tense' && checked) next.add('mode')
+  if (field === 'mode' && !checked) next.delete('tense')
+
+  config.value.guessFields = VERB_GUESS_FIELDS.map((item) => item.id).filter((id) =>
+    next.has(id),
+  )
+}
 </script>
 
 <template>
@@ -14,7 +33,8 @@ const config = defineModel<VerbGuessConfig>({ required: true })
         Caratteristiche da indovinare
       </p>
       <p class="mb-3 text-sm text-slate-500">
-        Scegli quali caratteristiche della forma verbale proporre al giocatore.
+        Scegli quali caratteristiche della forma verbale proporre al giocatore. Il tempo
+        richiede anche il modo.
       </p>
       <div class="grid gap-2 sm:grid-cols-2">
         <label
@@ -23,10 +43,10 @@ const config = defineModel<VerbGuessConfig>({ required: true })
           class="flex cursor-pointer items-center gap-2 rounded-xl bg-white px-3 py-2"
         >
           <input
-            v-model="config.guessFields"
             type="checkbox"
-            :value="field.id"
             class="fun-check"
+            :checked="config.guessFields.includes(field.id)"
+            @change="toggleGuessField(field.id, $event)"
           />
           <span class="font-semibold text-slate-700">{{ field.label }}</span>
         </label>

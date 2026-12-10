@@ -1,4 +1,4 @@
-import type { UserRole } from '@shared/roles'
+import type { GameAccessMap, UserRole } from '@shared/roles'
 import { apiRequest } from '@/lib/http'
 
 export interface AdminUser {
@@ -14,5 +14,11 @@ export const adminApi = {
     apiRequest<AdminUser>(`/api/admin/users/${encodeURIComponent(uid)}`, {
       method: 'PATCH',
       body: JSON.stringify({ role }),
+    }),
+  getGameAccess: () => apiRequest<GameAccessMap>('/api/admin/games/access'),
+  updateGameAccess: (access: GameAccessMap) =>
+    apiRequest<GameAccessMap>('/api/admin/games/access', {
+      method: 'PUT',
+      body: JSON.stringify({ access }),
     }),
 }
