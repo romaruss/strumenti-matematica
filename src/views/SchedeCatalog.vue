@@ -17,6 +17,7 @@ const sheets = ref<Sheet[]>([])
 const loading = ref(true)
 const error = ref('')
 const busy = ref('')
+const activeTab = ref<'activities' | 'sheets'>('activities')
 
 const { subject, grade, hasFilters, subjectName, clear } = useCatalogFilters()
 
@@ -133,27 +134,30 @@ onMounted(load)
 
 <template>
   <section class="page-wrap">
-    <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div>
-        <h1 class="text-4xl font-bold text-brand-700">Schede didattiche 📄</h1>
-        <p class="mt-1 text-lg text-slate-500">
-          Crea attività e componi schede A4 pronte da stampare.
+    <header class="page-toolbar">
+      <div class="min-w-0">
+        <h1 class="truncate font-display text-2xl font-bold text-brand-700 sm:text-3xl">
+          Schede didattiche 📄
+        </h1>
+        <p class="hidden truncate text-sm text-slate-500 lg:block">
+          Attività e schede A4 pronte da stampare.
         </p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex shrink-0 flex-wrap gap-2">
         <RouterLink v-if="canPublish" to="/schede/canva">
-          <GameButton variant="secondary">🎨 Importa da Canva</GameButton>
+          <GameButton variant="secondary" size="sm">🎨 Canva</GameButton>
         </RouterLink>
         <RouterLink v-if="canCreate" to="/schede/attivita/nuova">
-          <GameButton variant="secondary">＋ Nuova attività</GameButton>
+          <GameButton variant="secondary" size="sm">+ Attività</GameButton>
         </RouterLink>
         <GameButton
           v-if="canCreate"
           variant="primary"
+          size="sm"
           :disabled="busy === 'create-sheet'"
           @click="createSheet"
         >
-          ＋ Nuova scheda
+          + Scheda
         </GameButton>
       </div>
     </header>
@@ -186,7 +190,26 @@ onMounted(load)
       @clear="clear"
     />
 
-    <p v-if="hasFilters" class="mb-4 text-sm font-semibold text-brand-700">
+    <div class="no-scrollbar mb-3 flex gap-1 overflow-x-auto rounded-2xl bg-white p-1 shadow-sm ring-1 ring-brand-100 lg:inline-flex lg:overflow-visible">
+      <button
+        type="button"
+        class="app-tab flex-1 whitespace-nowrap lg:flex-none lg:px-6"
+        :class="{ 'app-tab--active': activeTab === 'activities' }"
+        @click="activeTab = 'activities'"
+      >
+        🧩 Attività ({{ filteredActivities.length }})
+      </button>
+      <button
+        type="button"
+        class="app-tab flex-1 whitespace-nowrap lg:flex-none lg:px-6"
+        :class="{ 'app-tab--active': activeTab === 'sheets' }"
+        @click="activeTab = 'sheets'"
+      >
+        📄 Le tue schede ({{ filteredSheets.length }})
+      </button>
+    </div>
+
+    <p v-if="hasFilters" class="mb-3 text-xs font-semibold text-brand-700">
       Filtri attivi: {{ subjectName }}
       <span v-if="grade">· {{ grade }}ª classe</span>
     </p>
@@ -195,17 +218,16 @@ onMounted(load)
     <p v-if="loading" class="text-slate-500">Caricamento…</p>
 
     <template v-else>
-      <section class="mb-10">
-        <h2 class="mb-3 text-2xl font-bold text-brand-700">Catalogo attività</h2>
+      <section v-if="activeTab === 'activities'">
         <p v-if="filteredActivities.length === 0" class="text-slate-500">
           {{ hasFilters ? 'Nessuna attività per questi filtri.' : 'Nessuna attività. Creane una con “Nuova attività”.' }}
         </p>
 
-        <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+        <div class="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           <article
             v-for="activity in filteredActivities"
             :key="activity.id"
-            class="flex flex-col rounded-3xl bg-white p-5 shadow-fun ring-1 ring-brand-100"
+            class="flex flex-col rounded-3xl bg-white p-4 shadow-fun ring-1 ring-brand-100"
           >
             <div class="mb-2 flex items-start justify-between gap-2">
               <h3 class="text-lg font-bold text-slate-800">{{ activity.metadata.title }}</h3>
@@ -259,7 +281,7 @@ onMounted(load)
                 :disabled="busy === activity.id"
                 @click="removeActivity(activity.id)"
               >
-                🗑
+                Elimina
               </GameButton>
             </div>
             <p v-else class="mt-auto text-xs font-semibold text-slate-400">
@@ -269,8 +291,8 @@ onMounted(load)
         </div>
       </section>
 
-      <section v-if="auth.isAuthenticated">
-        <h2 class="mb-3 text-2xl font-bold text-brand-700">Le tue schede</h2>
+      <section v-if="activeTab === 'sheets'">
+        <template v-if="auth.isAuthenticated">
         <p v-if="filteredSheets.length === 0" class="text-slate-500">
           {{ hasFilters ? 'Nessuna scheda per questi filtri.' : 'Nessuna scheda. Creane una con “Nuova scheda”.' }}
         </p>
@@ -318,11 +340,21 @@ onMounted(load)
                 :disabled="busy === sheet.id"
                 @click="removeSheet(sheet.id)"
               >
-                🗑
+                Elimina
               </GameButton>
             </div>
           </li>
         </ul>
+        </template>
+        <div v-else class="app-card p-6 text-center">
+          <p class="text-lg font-bold text-slate-700">Accedi per vedere le tue schede</p>
+          <p class="mt-1 text-sm text-slate-500">
+            Con un account registrato puoi creare e conservare le tue schede.
+          </p>
+          <RouterLink to="/login" class="mt-4 inline-block">
+            <GameButton variant="secondary">Accedi</GameButton>
+          </RouterLink>
+        </div>
       </section>
     </template>
   </section>

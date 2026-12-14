@@ -6,35 +6,28 @@ import GamePlayerPanel from '@/components/game/GamePlayerPanel.vue'
 import GameResultsOverlay from '@/components/game/GameResultsOverlay.vue'
 import GameScoreSummary from '@/components/game/GameScoreSummary.vue'
 import ResultsTable from '@/components/game/ResultsTable.vue'
-import ChallengeToggle from '@/components/game/ChallengeToggle.vue'
+import TabellineConfigFields from '@/components/game/TabellineConfigFields.vue'
 import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
-import SoundToggle from '@/components/ui/SoundToggle.vue'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useQuizDuel } from '@/composables/useQuizDuel'
 import { usePersistentState } from '@/composables/usePersistentState'
+import { DEFAULT_TABELLINE_CONFIG, type TabellineConfig } from '@/utils/gameConfig'
 import type { Operation } from '@/utils/generateOperation'
 
-interface Config {
-  tables: number[]
-  enableSound: boolean
-  gameTimer: number
-  challenge: boolean
-}
-
 const MAX_OPERATIONS = 10
-const tableOptions = [2, 3, 4, 5, 6, 7, 8, 9]
 
-const config = usePersistentState<Config>('tabelline-config', {
-  tables: [...tableOptions],
-  enableSound: false,
-  gameTimer: 10,
-  challenge: false,
-})
+const config = usePersistentState<TabellineConfig>(
+  'tabelline-config',
+  DEFAULT_TABELLINE_CONFIG,
+)
 
 if (typeof config.value.challenge !== 'boolean') {
   config.value.challenge = false
+}
+if (typeof config.value.differentOrder !== 'boolean') {
+  config.value.differentOrder = false
 }
 
 const showConfig = ref(false)
@@ -57,6 +50,7 @@ const {
   getDuration: () => config.value.gameTimer,
   getSoundEnabled: () => config.value.enableSound,
   getPlayerCount: () => (config.value.challenge === true ? 2 : 1),
+  getDifferentOrder: () => config.value.differentOrder,
 })
 
 const columns = [
@@ -153,38 +147,7 @@ function restartGame() {
 
     <template #config>
       <ConfigPanel :open="showConfig" title="Configurazione" max-width="max-w-xl" @close="toggleConfig">
-        <div class="space-y-4">
-          <div>
-            <p class="mb-2 font-semibold text-slate-700">Tabelline da allenare</p>
-            <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
-              <label
-                v-for="table in tableOptions"
-                :key="table"
-                class="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 py-2"
-              >
-                <input v-model="config.tables" type="checkbox" class="fun-check" :value="table" />
-                <span class="font-semibold text-slate-700">del {{ table }}</span>
-              </label>
-            </div>
-          </div>
-          <div>
-            <label class="mb-1 block font-semibold text-slate-700">
-              Tempo per operazione: {{ config.gameTimer }}s
-            </label>
-            <input
-              v-model.number="config.gameTimer"
-              type="range"
-              min="5"
-              max="30"
-              class="w-full accent-brand-600"
-            />
-          </div>
-          <SoundToggle v-model="config.enableSound" />
-          <ChallengeToggle v-model="config.challenge" />
-          <p v-if="config.challenge" class="text-sm text-slate-500">
-            In modalità Sfida ogni giocatore ha la sua tastiera e il suo tempo.
-          </p>
-        </div>
+        <TabellineConfigFields v-model="config" />
       </ConfigPanel>
     </template>
 

@@ -1,11 +1,16 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { useRoute } from 'vue-router'
+import AppMobileMenu from './components/AppMobileMenu.vue'
+import AppMobileTabBar from './components/AppMobileTabBar.vue'
 import AppNavbar from './components/AppNavbar.vue'
 import AppSidebar from './components/AppSidebar.vue'
+import { useAppMenu } from './composables/useAppMenu'
 import { isGameFocused } from './composables/useGameFocus'
+import { clearTournamentOverrides } from './composables/usePersistentState'
 
 const route = useRoute()
+const { closeMenu } = useAppMenu()
 const wideRoutes = new Set([
   'scheda-editor',
   'attivita-nuova',
@@ -13,10 +18,41 @@ const wideRoutes = new Set([
   'canva-import',
 ])
 const isWide = computed(() => typeof route.name === 'string' && wideRoutes.has(route.name))
-const isScrolled = ref(false)
+const mobileQuery = window.matchMedia('(max-width: 1023px)')
+const topbarHidden = ref(false)
+let lastScrollTop = 0
+let scrollDelta = 0
 
-function handleScroll() {
-  isScrolled.value = window.scrollY > 50
+function resetTopbarScrollState() {
+  topbarHidden.value = false
+  lastScrollTop = 0
+  scrollDelta = 0
+}
+
+function onPageScroll(event: Event) {
+  const target = event.target
+  if (!(target instanceof HTMLElement) || !target.classList.contains('page-wrap')) return
+  if (!mobileQuery.matches) {
+    resetTopbarScrollState()
+    return
+  }
+
+  const current = target.scrollTop
+  if (current <= 16) {
+    resetTopbarScrollState()
+    return
+  }
+
+  scrollDelta += current - lastScrollTop
+  lastScrollTop = current
+
+  if (scrollDelta > 40) {
+    topbarHidden.value = true
+    scrollDelta = 0
+  } else if (scrollDelta < -24) {
+    topbarHidden.value = false
+    scrollDelta = 0
+  }
 }
 
 watch(
@@ -25,28 +61,83 @@ watch(
   { immediate: true },
 )
 
-onMounted(() => window.addEventListener('scroll', handleScroll))
+watch(
+  () => route.fullPath,
+  async () => {
+    closeMenu()
+    resetTopbarScrollState()
+    if (!route.query.campionato) clearTournamentOverrides()
+    await nextTick()
+    document.querySelectorAll<HTMLElement>('.page-wrap').forEach((element) => {
+      element.scrollTop = 0
+    })
+  },
+  { immediate: true },
+)
+
+let viewportFrame = 0
+
+function syncViewportHeight() {
+  cancelAnimationFrame(viewportFrame)
+  viewportFrame = requestAnimationFrame(() => {
+    const height = window.visualViewport?.height ?? window.innerHeight
+    document.documentElement.style.setProperty('--app-height', `${Math.round(height)}px`)
+  })
+}
+
+onMounted(() => {
+  document.addEventListener('keydown', onKeyDown)
+  document.addEventListener('scroll', onPageScroll, { capture: true, passive: true })
+  mobileQuery.addEventListener('change', resetTopbarScrollState)
+  syncViewportHeight()
+  window.addEventListener('resize', syncViewportHeight)
+  window.visualViewport?.addEventListener('resize', syncViewportHeight)
+  window.visualViewport?.addEventListener('scroll', syncViewportHeight)
+})
 onBeforeUnmount(() => {
-  window.removeEventListener('scroll', handleScroll)
+  document.removeEventListener('keydown', onKeyDown)
+  document.removeEventListener('scroll', onPageScroll, true)
+  mobileQuery.removeEventListener('change', resetTopbarScrollState)
+  window.removeEventListener('resize', syncViewportHeight)
+  window.visualViewport?.removeEventListener('resize', syncViewportHeight)
+  window.visualViewport?.removeEventListener('scroll', syncViewportHeight)
+  cancelAnimationFrame(viewportFrame)
+  document.documentElement.style.removeProperty('--app-height')
   document.body.classList.remove('game-focus')
 })
+
+function onKeyDown(event: KeyboardEvent) {
+  if (event.key === 'Escape') closeMenu()
+}
 </script>
 
 <template>
-  <div :class="isGameFocused ? 'h-screen overflow-hidden' : 'min-h-screen'">
-    <AppNavbar v-if="!isGameFocused" :is-scrolled="isScrolled" />
-    <div
-      class="app-main-wrap mx-auto flex flex-col lg:flex-row"
-      :class="
-        isGameFocused
-          ? 'h-full max-w-none gap-0 p-1'
-          : ['gap-6 px-4 py-6', isWide ? 'max-w-none' : 'max-w-6xl']
-      "
-    >
-      <main class="app-main min-w-0 flex-1" :class="isGameFocused ? 'h-full overflow-hidden' : ''">
+  <div class="app-shell">
+    <AppSidebar v-if="!isGameFocused" />
+
+    <div class="app-frame">
+      <div
+        v-if="!isGameFocused"
+        class="app-topbar-slot"
+        :class="{ 'app-topbar-slot--hidden': topbarHidden }"
+        :inert="topbarHidden || undefined"
+      >
+        <AppNavbar />
+      </div>
+
+      <main
+        class="app-content"
+        :class="{
+          'app-content--focus': isGameFocused,
+          'app-content--wide': isWide,
+        }"
+      >
         <RouterView />
       </main>
-      <AppSidebar v-if="!isGameFocused" />
+
+      <AppMobileTabBar v-if="!isGameFocused" />
     </div>
+
+    <AppMobileMenu v-if="!isGameFocused" />
   </div>
 </template>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import ChallengeToggle from '@/components/game/ChallengeToggle.vue'
+import DuelOrderToggle from '@/components/game/DuelOrderToggle.vue'
 import SoundToggle from '@/components/ui/SoundToggle.vue'
 import {
   VERB_CONJUGATIONS,
@@ -7,6 +8,8 @@ import {
   VERB_PERSONS,
   type VerbGameConfig,
 } from '@/utils/generateVerb'
+
+withDefaults(defineProps<{ hideChallenge?: boolean }>(), { hideChallenge: false })
 
 const config = defineModel<VerbGameConfig>({ required: true })
 </script>
@@ -107,6 +110,9 @@ const config = defineModel<VerbGameConfig>({ required: true })
       </div>
     </div>
 
-    <ChallengeToggle v-model="config.challenge" />
+    <template v-if="!hideChallenge">
+      <ChallengeToggle v-model="config.challenge" />
+      <DuelOrderToggle v-if="config.challenge" v-model="config.differentOrder" />
+    </template>
   </div>
 </template>

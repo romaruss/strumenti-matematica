@@ -6,6 +6,7 @@ import GameButton from '@/components/ui/GameButton.vue'
 import type { CatalogGameMeta } from '@/config/catalogGames'
 import type { CatalogQuestion, CatalogQuizContent } from '@/config/catalogContent'
 import { useGameFocus } from '@/composables/useGameFocus'
+import { useTournamentResultReporter } from '@/composables/useTournamentResultReporter'
 import { shuffleWithSeed } from '@/lib/shuffle'
 
 const props = defineProps<{
@@ -19,6 +20,7 @@ interface AnswerRecord {
 }
 
 const { setFocused } = useGameFocus()
+const tournamentReporter = useTournamentResultReporter()
 
 const started = ref(false)
 const finished = ref(false)
@@ -42,6 +44,12 @@ const progress = computed(() => {
 const visual = computed(() => current.value?.visual ?? null)
 
 watch(started, (playing) => setFocused(playing), { immediate: true })
+
+watch(finished, (value) => {
+  if (value && tournamentReporter.active.value) {
+    tournamentReporter.reportTurn(score.value)
+  }
+})
 
 function randomSeed() {
   return Math.floor(Math.random() * 2 ** 32)

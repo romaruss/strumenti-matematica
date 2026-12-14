@@ -28,8 +28,8 @@ async function login() {
 </script>
 
 <template>
-  <section class="page-wrap">
-    <div class="mx-auto max-w-lg rounded-4xl bg-white p-8 shadow-fun ring-1 ring-brand-100">
+  <section class="page-wrap items-center justify-center">
+    <div class="mx-auto w-full max-w-lg rounded-4xl bg-white p-6 shadow-fun ring-1 ring-brand-100 sm:p-8">
       <div class="mb-6 text-center">
         <span class="text-5xl">🔐</span>
         <h1 class="mt-3 text-3xl font-bold text-brand-700">Accedi</h1>

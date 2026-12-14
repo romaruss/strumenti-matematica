@@ -59,11 +59,19 @@ async function load() {
   }
 }
 
+function applyLevel(gamePath: string, level: AccessRole) {
+  draft.value[gamePath] = level
+  notice.value = ''
+}
+
 function setVisibility(gamePath: string, level: AccessRole, event: Event) {
   const input = event.target as HTMLInputElement
   input.checked = true
-  draft.value[gamePath] = level
-  notice.value = ''
+  applyLevel(gamePath, level)
+}
+
+function onLevelChange(gamePath: string, event: Event) {
+  applyLevel(gamePath, (event.target as HTMLSelectElement).value as AccessRole)
 }
 
 function reset() {
@@ -93,20 +101,24 @@ onMounted(load)
 
 <template>
   <section class="page-wrap">
-    <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <p class="text-xs font-bold uppercase tracking-widest text-brand-500">Amministrazione</p>
-        <h1 class="text-4xl font-bold text-brand-700">Visibilità dei giochi 🎮</h1>
-        <p class="mt-1 text-lg text-slate-500">
+    <header class="page-toolbar">
+      <div class="min-w-0">
+        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-500">
+          Amministrazione
+        </p>
+        <h1 class="truncate font-display text-2xl font-bold text-brand-700 sm:text-3xl">
+          Visibilità dei giochi 🎮
+        </h1>
+        <p class="hidden truncate text-sm text-slate-500 lg:block">
           Scegli chi può vedere e aprire ogni gioco. Un solo livello per gioco.
         </p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex shrink-0 flex-wrap gap-2">
         <RouterLink to="/admin/utenti">
           <GameButton variant="ghost">👥 Utenti</GameButton>
         </RouterLink>
         <RouterLink to="/">
-          <GameButton variant="ghost">← Home</GameButton>
+          <GameButton variant="ghost">Home</GameButton>
         </RouterLink>
       </div>
     </header>
@@ -139,7 +151,33 @@ onMounted(load)
         </div>
       </div>
 
-      <div class="overflow-x-auto rounded-3xl bg-white shadow-fun ring-1 ring-brand-100">
+      <div class="space-y-2 lg:hidden">
+        <article
+          v-for="game in GAMES"
+          :key="game.to"
+          class="app-card flex items-center gap-3 p-3"
+        >
+          <span class="text-2xl" aria-hidden="true">{{ game.emoji }}</span>
+          <div class="min-w-0 flex-1">
+            <p class="truncate font-display font-bold text-slate-700">{{ game.title }}</p>
+            <p class="truncate text-xs text-slate-400">{{ subjectLabel(game.subject) }}</p>
+          </div>
+          <select
+            :value="draft[game.to] ?? 'public'"
+            class="min-h-[2.5rem] shrink-0 rounded-xl border-2 border-brand-100 bg-white px-2 py-1 text-xs font-bold text-slate-600 outline-none focus:border-brand-500"
+            :aria-label="`Visibilità di ${game.title}`"
+            @change="onLevelChange(game.to, $event)"
+          >
+            <option v-for="level in ACCESS_ROLES" :key="level" :value="level">
+              {{ ROLE_LABELS[level] }}
+            </option>
+          </select>
+        </article>
+      </div>
+
+      <div
+        class="hidden w-full min-w-0 max-w-full overflow-x-auto rounded-3xl bg-white shadow-fun ring-1 ring-brand-100 lg:block"
+      >
         <table class="w-full min-w-[760px] text-left">
           <thead>
             <tr class="border-b border-brand-100 text-xs uppercase tracking-wide text-slate-400">

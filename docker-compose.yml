@@ -5,6 +5,7 @@ services:
        - "3022:3000"
     networks:
        - t3_proxy
+    restart: unless-stopped
     environment:
        - CHOKIDAR_USEPOLLING=true
     env_file:
@@ -30,9 +31,9 @@ services:
        #- "traefik.http.routers.matematica-rtr-local.rule=Host(`matematica.$DOMAINLOCAL`)"
        - "traefik.http.routers.matematica-rtr-local.rule=Host(`matematica.casaml`)"
        - "traefik.http.routers.matematica-rtr-local.middlewares=local-network-only@file"
-       - "traefik.http.routers.matematica-rtr-local.service=matematica-svc"
-       
-       - "traefik.http.services.matematica-svc.loadbalancer.server.port=3000"
+        - "traefik.http.routers.matematica-rtr-local.service=matematica-svc"
+
+        - "traefik.http.services.matematica-svc.loadbalancer.server.port=3000"
 networks:
   t3_proxy:
-    external: true  
+    external: true

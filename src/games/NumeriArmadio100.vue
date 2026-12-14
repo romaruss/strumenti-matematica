@@ -6,41 +6,28 @@ import GamePlayerPanel from '@/components/game/GamePlayerPanel.vue'
 import GameResultsOverlay from '@/components/game/GameResultsOverlay.vue'
 import GameScoreSummary from '@/components/game/GameScoreSummary.vue'
 import ArmadioBoard from '@/components/game/ArmadioBoard.vue'
-import ChallengeToggle from '@/components/game/ChallengeToggle.vue'
+import ArmadioConfigFields from '@/components/game/ArmadioConfigFields.vue'
 import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import TimeBar from '@/components/game/TimeBar.vue'
 import ProgressDots from '@/components/game/ProgressDots.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
-import SoundToggle from '@/components/ui/SoundToggle.vue'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useQuizDuel } from '@/composables/useQuizDuel'
 import { usePersistentState } from '@/composables/usePersistentState'
 import { shuffleWithSeed } from '@/lib/shuffle'
-
-interface Config {
-  dotCount: number
-  enableSound: boolean
-  gameTimer: number
-  digitalAnswer: boolean
-  challenge: boolean
-}
+import { DEFAULT_ARMADIO_CONFIG, type ArmadioConfig } from '@/utils/gameConfig'
 
 interface ArmadioQuestion {
   index: number
   answer: string
 }
 
-const config = usePersistentState<Config>('armadio-config', {
-  dotCount: 5,
-  enableSound: false,
-  gameTimer: 3,
-  digitalAnswer: false,
-  challenge: false,
-})
+const config = usePersistentState<ArmadioConfig>('armadio-config', DEFAULT_ARMADIO_CONFIG)
 
 if (typeof config.value.digitalAnswer !== 'boolean') config.value.digitalAnswer = false
 if (typeof config.value.challenge !== 'boolean') config.value.challenge = false
+if (typeof config.value.differentOrder !== 'boolean') config.value.differentOrder = false
 if (config.value.challenge) config.value.digitalAnswer = true
 
 watch(
@@ -72,6 +59,7 @@ const {
   getDuration: () => config.value.gameTimer,
   getSoundEnabled: () => config.value.enableSound,
   getPlayerCount: () => (config.value.challenge === true ? 2 : 1),
+  getDifferentOrder: () => config.value.differentOrder,
 })
 
 const extractedIndices = computed(() => new Set(questions.value.map((question) => question.index)))
@@ -174,47 +162,7 @@ function revealResults() {
         max-width="max-w-xl"
         @close="toggleConfig"
       >
-        <div class="space-y-4">
-          <div>
-            <label class="mb-1 block font-semibold text-slate-700">Quanti pallini estrarre</label>
-            <select v-model.number="config.dotCount" class="fun-input">
-              <option :value="5">5</option>
-              <option :value="10">10</option>
-              <option :value="15">15</option>
-            </select>
-          </div>
-          <div>
-            <label class="mb-1 block font-semibold text-slate-700">
-              {{ digitalMode ? 'Tempo per risposta' : 'Tempo tra le estrazioni' }}:
-              {{ config.gameTimer }}s
-            </label>
-            <input
-              v-model.number="config.gameTimer"
-              type="range"
-              min="1"
-              max="10"
-              class="w-full accent-brand-600"
-            />
-          </div>
-          <SoundToggle v-model="config.enableSound" />
-          <label class="flex items-center gap-2">
-            <input
-              v-model="config.digitalAnswer"
-              type="checkbox"
-              class="fun-check"
-              :disabled="config.challenge"
-            />
-            <span class="font-semibold text-slate-700">Risposta digitale</span>
-          </label>
-          <ChallengeToggle v-model="config.challenge" />
-          <p v-if="config.challenge" class="text-sm text-slate-500">
-            In modalità Sfida la risposta digitale è sempre attiva per entrambi i giocatori.
-          </p>
-          <p v-else-if="!config.digitalAnswer" class="text-sm text-slate-500">
-            Attiva “Risposta digitale” per inserire il numero del pallino rosso e ottenere un
-            punteggio.
-          </p>
-        </div>
+        <ArmadioConfigFields v-model="config" />
       </ConfigPanel>
     </template>
 

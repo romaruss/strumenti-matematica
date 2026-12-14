@@ -6,44 +6,29 @@ import GamePlayerPanel from '@/components/game/GamePlayerPanel.vue'
 import GameResultsOverlay from '@/components/game/GameResultsOverlay.vue'
 import GameScoreSummary from '@/components/game/GameScoreSummary.vue'
 import ResultsTable from '@/components/game/ResultsTable.vue'
-import ChallengeToggle from '@/components/game/ChallengeToggle.vue'
+import OperazioniConfigFields from '@/components/game/OperazioniConfigFields.vue'
 import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
-import SoundToggle from '@/components/ui/SoundToggle.vue'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useQuizDuel } from '@/composables/useQuizDuel'
 import { usePersistentState } from '@/composables/usePersistentState'
+import { createTimeoutFeedback } from '@/utils/gameScore'
 import {
-  generateOperation,
-  resetOperations,
-  type Operation,
-  type SelectedOptions,
-} from '@/utils/generateOperation'
+  DEFAULT_OPERAZIONI_CONFIG,
+  type OperazioniConfig,
+} from '@/utils/gameConfig'
+import { generateOperation, resetOperations, type Operation } from '@/utils/generateOperation'
 
-interface Config {
-  sectionEnabled: Record<keyof SelectedOptions, boolean>
-  selectedOptions: SelectedOptions
-  enableSound: boolean
-  operationsCount: number
-  digitalAnswer: boolean
-  gameTimer: number
-  challenge: boolean
-}
-
-const defaultConfig: Config = {
-  sectionEnabled: { Addizioni: true, Sottrazioni: true, Moltiplicazioni: true, Divisioni: true },
-  selectedOptions: { Addizioni: [], Sottrazioni: [], Moltiplicazioni: [], Divisioni: [] },
-  enableSound: false,
-  operationsCount: 5,
-  digitalAnswer: false,
-  gameTimer: 10,
-  challenge: false,
-}
-
-const config = usePersistentState<Config>('operazioni-config', defaultConfig)
+const config = usePersistentState<OperazioniConfig>(
+  'operazioni-config',
+  DEFAULT_OPERAZIONI_CONFIG,
+)
 if (typeof config.value.challenge !== 'boolean') {
   config.value.challenge = false
+}
+if (typeof config.value.differentOrder !== 'boolean') {
+  config.value.differentOrder = false
 }
 
 watch(
@@ -52,36 +37,6 @@ watch(
     if (challenge) config.value.digitalAnswer = true
   },
 )
-
-const sectionKeys = ['Addizioni', 'Sottrazioni', 'Moltiplicazioni', 'Divisioni'] as const
-
-const configOptions: Record<keyof SelectedOptions, { name: string; label: string }[]> = {
-  Addizioni: [
-    { name: 'Add10', label: 'Addizioni entro il 10' },
-    { name: 'Add20', label: 'Addizioni entro il 20' },
-    { name: 'Add100', label: 'Addizioni entro il 100' },
-    { name: 'FirstAddendTens', label: 'Primo addendo solo decine tonde' },
-    { name: 'SecondAddendTens', label: 'Secondo addendo solo decine tonde' },
-    { name: 'ThreeAddends', label: 'Tre addendi' },
-    { name: 'ThirdAddendTens', label: 'Terzo addendo solo decine tonde' },
-  ],
-  Sottrazioni: [
-    { name: 'Sub10', label: 'Sottrazioni entro il 10' },
-    { name: 'Sub20', label: 'Sottrazioni entro il 20' },
-    { name: 'Sub100', label: 'Sottrazioni entro il 100' },
-  ],
-  Moltiplicazioni: [
-    { name: 'MultTab', label: 'Moltiplicazioni entro le tabelline' },
-    { name: 'MultNoCarry', label: 'Moltiplicazioni senza riporto' },
-    { name: 'MultCarry', label: 'Moltiplicazioni con riporto' },
-  ],
-  Divisioni: [
-    { name: 'DivTabelline', label: 'Divisioni delle tabelline' },
-    { name: 'DivNoResto', label: 'Divisioni in riga senza resto' },
-    { name: 'DivResto', label: 'Divisioni in riga con resto' },
-    { name: 'DivRestoInt', label: 'Divisioni in riga con resto interno' },
-  ],
-}
 
 const showConfig = ref(false)
 const showResults = ref(false)
@@ -108,6 +63,15 @@ const {
   getDuration: () => config.value.gameTimer,
   getSoundEnabled: () => config.value.enableSound,
   getPlayerCount: () => (config.value.challenge === true ? 2 : 1),
+  getDifferentOrder: () => config.value.differentOrder,
+  getTimeoutFeedback: (operation) => {
+    if (!config.value.digitalAnswer && !duel.value) return null
+    return {
+      ...createTimeoutFeedback(),
+      correctAnswer:
+        operation.correctAnswer === null ? undefined : String(operation.correctAnswer),
+    }
+  },
 })
 
 const columns = [
@@ -148,33 +112,6 @@ watch(
   { immediate: true },
 )
 
-function isChildDisabled(key: keyof SelectedOptions, optionName: string): boolean {
-  if (!config.value.sectionEnabled[key]) return true
-  if (
-    key === 'Addizioni' &&
-    ['FirstAddendTens', 'SecondAddendTens', 'ThreeAddends', 'ThirdAddendTens'].includes(optionName)
-  ) {
-    return !config.value.selectedOptions.Addizioni.includes('Add100')
-  }
-  return false
-}
-
-watch(
-  () => config.value.selectedOptions.Addizioni.slice(),
-  (value) => {
-    if (value.includes('Add100')) return
-    const filtered = value.filter(
-      (option) =>
-        !['FirstAddendTens', 'SecondAddendTens', 'ThreeAddends', 'ThirdAddendTens'].includes(
-          option,
-        ),
-    )
-    if (filtered.length !== value.length) {
-      config.value.selectedOptions.Addizioni = filtered
-    }
-  },
-)
-
 function toggleConfig() {
   showConfig.value = !showConfig.value
 }
@@ -198,7 +135,7 @@ function submit(playerId: number) {
   const player = players[playerId]
   if (!player.current || !started.value || !answers[playerId].trim()) return
   const correct = normalize(answers[playerId]) === normalize(player.current.correctAnswer)
-  submitAnswer(playerId, correct)
+  submitAnswer(playerId, correct, player.current.correctAnswer)
 }
 
 function stopGame() {
@@ -224,71 +161,7 @@ function restartGame() {
 
     <template #config>
       <ConfigPanel :open="showConfig" title="Configurazione" @close="toggleConfig">
-        <div class="grid gap-4 sm:grid-cols-2">
-          <div v-for="key in sectionKeys" :key="key" class="rounded-2xl bg-brand-50 p-4">
-            <label class="mb-2 flex items-center gap-2">
-              <input v-model="config.sectionEnabled[key]" type="checkbox" class="fun-check" />
-              <h4 class="font-display text-lg font-bold text-brand-700">{{ key }}</h4>
-            </label>
-            <label
-              v-for="option in configOptions[key]"
-              :key="option.name"
-              class="ml-6 flex cursor-pointer items-center gap-2 py-1"
-            >
-              <input
-                v-model="config.selectedOptions[key]"
-                type="checkbox"
-                class="fun-check"
-                :value="option.name"
-                :disabled="isChildDisabled(key, option.name)"
-              />
-              <span
-                class="text-slate-600"
-                :class="{ 'opacity-40': isChildDisabled(key, option.name) }"
-              >
-                {{ option.label }}
-              </span>
-            </label>
-          </div>
-        </div>
-
-        <div class="mt-5 grid gap-4 rounded-2xl bg-fun-amber/10 p-4 sm:grid-cols-2">
-          <div>
-            <label class="mb-1 block font-semibold text-slate-700">Quante operazioni</label>
-            <select v-model.number="config.operationsCount" class="fun-input">
-              <option v-for="n in [5, 10, 15, 20]" :key="n" :value="n">{{ n }}</option>
-            </select>
-          </div>
-          <div>
-            <label class="mb-1 block font-semibold text-slate-700">
-              Tempo per operazione: {{ config.gameTimer }}s
-            </label>
-            <input
-              v-model.number="config.gameTimer"
-              type="range"
-              min="1"
-              max="30"
-              class="w-full accent-brand-600"
-            />
-          </div>
-          <label class="flex items-center gap-2">
-            <input v-model="config.digitalAnswer" type="checkbox" class="fun-check" />
-            <span class="font-semibold text-slate-700">Risposta digitale</span>
-          </label>
-          <div class="flex items-center">
-            <SoundToggle v-model="config.enableSound" />
-          </div>
-        </div>
-
-        <div class="mt-4">
-          <ChallengeToggle v-model="config.challenge" />
-          <p v-if="config.challenge" class="mt-2 text-sm text-slate-500">
-            In modalità Sfida la risposta digitale è sempre attiva per entrambi i giocatori.
-          </p>
-          <p v-else-if="!config.digitalAnswer" class="mt-2 text-sm text-slate-500">
-            Attiva “Risposta digitale” per feedback immediato e punteggio.
-          </p>
-        </div>
+        <OperazioniConfigFields v-model="config" />
       </ConfigPanel>
     </template>
 

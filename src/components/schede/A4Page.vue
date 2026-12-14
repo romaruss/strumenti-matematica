@@ -222,7 +222,7 @@ onBeforeUnmount(stopDrag)
           title="Rimuovi attività"
           @click="emit('remove', index)"
         >
-          ✕
+          X
         </button>
         <ActivityRenderer :activity="placement.activity" />
         <button

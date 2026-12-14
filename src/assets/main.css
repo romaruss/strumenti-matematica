@@ -7,6 +7,12 @@
     scroll-behavior: smooth;
   }
 
+  html,
+  body,
+  #app {
+    height: 100%;
+  }
+
   body {
     min-height: 100vh;
     font-family: 'Nunito', system-ui, sans-serif;
@@ -15,6 +21,13 @@
     background-attachment: fixed;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  @media screen {
+    html,
+    body {
+      overflow: hidden;
+    }
   }
 
   h1,
@@ -28,22 +41,123 @@
   button {
     font-family: inherit;
   }
+
+  :focus-visible {
+    outline: 3px solid #c4b5fd;
+    outline-offset: 2px;
+  }
 }
 
 @layer components {
-  /* Contenitore pagina */
+  .app-shell {
+    display: flex;
+    height: 100vh;
+    height: 100dvh;
+    height: var(--app-height, 100dvh);
+    overflow: hidden;
+  }
+
+  .app-frame {
+    display: flex;
+    min-width: 0;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .app-topbar-slot {
+    height: 3.5rem;
+    flex-shrink: 0;
+    overflow: hidden;
+    transition:
+      height 0.24s ease,
+      opacity 0.18s ease;
+  }
+
+  .app-topbar-slot--hidden {
+    height: 0;
+    opacity: 0;
+  }
+
+  @media (min-width: 1024px) {
+    .app-topbar-slot,
+    .app-topbar-slot--hidden {
+      height: 3.5rem;
+      opacity: 1;
+    }
+  }
+
+  .app-content {
+    min-height: 0;
+    flex: 1;
+    overflow: hidden;
+  }
+
+  /* Contenitore pagina: scorre solo il contenuto, mai i menù. */
   .page-wrap {
-    @apply mx-auto w-full max-w-6xl px-4 py-6 sm:px-6;
+    @apply mx-auto flex h-full w-full max-w-[1500px] flex-col overflow-y-auto overflow-x-clip overscroll-contain px-3 py-4 sm:px-5 sm:py-5 lg:px-6;
+    scrollbar-gutter: stable;
+  }
+
+  .app-content--wide .page-wrap {
+    max-width: none;
+  }
+
+  .app-content--focus {
+    background: transparent;
+  }
+
+  .page-toolbar {
+    @apply sticky top-0 z-20 -mx-3 mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-white/60 bg-[#f7f5ff]/90 px-3 py-2.5 backdrop-blur sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6;
+  }
+
+  .app-card {
+    @apply rounded-3xl bg-white/95 shadow-fun ring-1 ring-brand-100;
+  }
+
+  .app-panel {
+    @apply rounded-3xl bg-white/95 p-4 shadow-fun ring-1 ring-brand-100 sm:p-5;
+  }
+
+  .app-chip {
+    @apply inline-flex min-h-[2.5rem] shrink-0 items-center gap-1.5 rounded-full border-2 border-transparent bg-white px-3.5 py-2 text-sm font-bold text-slate-600 shadow-sm ring-1 ring-brand-100 transition hover:border-brand-200 hover:text-brand-700;
+  }
+
+  .app-chip--active {
+    @apply border-brand-500 bg-brand-600 text-white ring-brand-600 hover:text-white;
+  }
+
+  .app-tabs {
+    @apply sticky top-0 z-20 -mx-3 mb-4 flex gap-1.5 overflow-x-auto bg-[#f7f5ff]/95 px-3 py-2 backdrop-blur sm:-mx-5 sm:px-5 lg:-mx-6 lg:px-6;
+  }
+
+  .app-tab {
+    @apply min-h-[2.5rem] shrink-0 rounded-full px-4 py-2 text-sm font-bold text-slate-500 transition hover:bg-white hover:text-brand-700;
+  }
+
+  .app-tab--active {
+    @apply bg-brand-600 text-white shadow-fun hover:text-white;
+  }
+
+  .app-segmented {
+    @apply inline-flex rounded-full bg-brand-100/70 p-1;
   }
 
   /* Input di testo giocoso */
   .fun-input {
-    @apply w-full rounded-2xl border-2 border-brand-200 bg-white px-4 py-3 text-lg font-bold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100;
+    @apply w-full rounded-2xl border-2 border-brand-200 bg-white px-4 py-2.5 text-base font-bold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100 sm:text-lg;
   }
 
   /* Checkbox tonda personalizzata */
   .fun-check {
     @apply h-5 w-5 cursor-pointer rounded-md border-2 border-brand-300 text-brand-600 accent-brand-600;
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
 
@@ -63,8 +177,8 @@ body.game-focus {
 
 /* Scrollbar morbida */
 ::-webkit-scrollbar {
-  width: 12px;
-  height: 12px;
+  width: 10px;
+  height: 10px;
 }
 ::-webkit-scrollbar-track {
   background: transparent;
@@ -78,4 +192,21 @@ body.game-focus {
 ::-webkit-scrollbar-thumb:hover {
   background: #a78bfa;
   background-clip: content-box;
+}
+
+@media print {
+  html,
+  body,
+  #app {
+    height: auto !important;
+    overflow: visible !important;
+  }
+
+  .app-shell,
+  .app-frame,
+  .app-content {
+    display: block !important;
+    height: auto !important;
+    overflow: visible !important;
+  }
 }

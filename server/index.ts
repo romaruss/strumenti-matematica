@@ -6,6 +6,7 @@ import { registerAuthRoutes } from './routes/auth'
 import { registerCanvaRoutes } from './routes/canva'
 import { registerGameRoutes } from './routes/games'
 import { registerSheetRoutes } from './routes/sheets'
+import { registerTournamentRoutes } from './routes/tournaments'
 import { seedExtraSamples, seedIfEmpty } from './seed'
 
 const app = Fastify({ logger: true })
@@ -17,6 +18,7 @@ app.get('/api/health', async () => ({ ok: true }))
 await registerAuthRoutes(app)
 await registerAdminRoutes(app)
 await registerGameRoutes(app)
+await registerTournamentRoutes(app)
 await registerActivityRoutes(app)
 await registerSheetRoutes(app)
 await registerCanvaRoutes(app)

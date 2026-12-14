@@ -1,15 +1,15 @@
-import type { Subject } from '@shared/schema'
-import { CATALOG_GAMES } from './catalogGames'
-import { subjectGradient } from './subjects'
+import type { Subject } from '@shared/schema';
+import { CATALOG_GAMES } from './catalogGames';
+import { subjectGradient } from './subjects';
 
 export interface GameDefinition {
-  to: string
-  emoji: string
-  title: string
-  description: string
-  color: string
-  subject: Subject
-  grade: [number, ...number[]]
+  to: string;
+  emoji: string;
+  title: string;
+  description: string;
+  color: string;
+  subject: Subject;
+  grade: [number, ...number[]];
 }
 
 const catalogGames: GameDefinition[] = CATALOG_GAMES.map((game) => ({
@@ -20,7 +20,7 @@ const catalogGames: GameDefinition[] = CATALOG_GAMES.map((game) => ({
   color: subjectGradient(game.subject),
   subject: game.subject,
   grade: game.grade,
-}))
+}));
 
 export const GAMES: GameDefinition[] = [
   {
@@ -58,6 +58,15 @@ export const GAMES: GameDefinition[] = [
     color: 'from-fun-amber to-fun-orange',
     subject: 'matematica',
     grade: [1, 2],
+  },
+  {
+    to: '/quantita-a-occhio',
+    emoji: '👀',
+    title: 'Quantità a occhio',
+    description: 'Osserva i pallini e colora quelli che vuoi con un clic o un rettangolo.',
+    color: 'from-fun-teal to-fun-green',
+    subject: 'matematica',
+    grade: [1, 2, 3, 4, 5],
   },
   {
     to: '/problemi-visivi',
@@ -99,10 +108,11 @@ export const GAMES: GameDefinition[] = [
     to: '/calendario-avvento',
     emoji: '🎄',
     title: "Calendario dell'Avvento",
-    description: '24 casette con sfide di italiano, matematica, geografia, inglese, storia, scienze e musica.',
+    description:
+      '24 casette con sfide di italiano, matematica, geografia, inglese, storia, scienze e musica.',
     color: 'from-fun-red to-fun-amber',
     subject: 'tema',
     grade: [1, 2, 3, 4, 5],
   },
   ...catalogGames,
-]
+];

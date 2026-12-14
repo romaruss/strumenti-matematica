@@ -39,6 +39,30 @@ db.exec(`
     value TEXT NOT NULL
   );
 
+  CREATE TABLE IF NOT EXISTS classrooms (
+    id TEXT PRIMARY KEY,
+    ownerId TEXT NOT NULL,
+    name TEXT NOT NULL,
+    data TEXT NOT NULL,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_classrooms_owner ON classrooms(ownerId);
+
+  CREATE TABLE IF NOT EXISTS tournaments (
+    id TEXT PRIMARY KEY,
+    ownerId TEXT NOT NULL,
+    classId TEXT NOT NULL,
+    name TEXT NOT NULL,
+    status TEXT NOT NULL,
+    data TEXT NOT NULL,
+    createdAt TEXT NOT NULL,
+    updatedAt TEXT NOT NULL
+  );
+
+  CREATE INDEX IF NOT EXISTS idx_tournaments_owner ON tournaments(ownerId);
+
   CREATE TABLE IF NOT EXISTS canva_oauth_states (
     state TEXT PRIMARY KEY,
     verifier TEXT NOT NULL,

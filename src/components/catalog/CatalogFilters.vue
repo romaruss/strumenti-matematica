@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import type { Subject } from '@shared/schema'
-import { GRADE_OPTIONS, SUBJECTS } from '@/config/subjects'
+import { GRADE_OPTIONS, MENU_SUBJECTS } from '@/config/subjects'
 
 const props = defineProps<{
   subject: Subject | ''
@@ -13,10 +13,6 @@ const emit = defineEmits<{
   clear: []
 }>()
 
-function onSubject(event: Event) {
-  emit('update:subject', (event.target as HTMLSelectElement).value as Subject | '')
-}
-
 function onGrade(event: Event) {
   const value = (event.target as HTMLSelectElement).value
   emit('update:grade', value ? Number(value) : null)
@@ -24,31 +20,38 @@ function onGrade(event: Event) {
 </script>
 
 <template>
-  <div class="mb-6 rounded-3xl bg-white p-4 shadow-fun ring-1 ring-brand-100">
-    <div class="flex flex-wrap items-end gap-3">
-      <label class="min-w-44 flex-1">
-        <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-400">
-          Materia
-        </span>
-        <select
-          :value="props.subject"
-          class="w-full rounded-2xl border-2 border-brand-200 bg-white px-3 py-2.5 font-bold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
-          @change="onSubject"
-        >
-          <option value="">Tutte le materie</option>
-          <option v-for="option in SUBJECTS" :key="option.value" :value="option.value">
-            {{ option.emoji }} {{ option.label }}
-          </option>
-        </select>
-      </label>
+  <div class="mb-4 space-y-2">
+    <div
+      class="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 py-0.5 lg:flex-wrap lg:overflow-visible"
+    >
+      <button
+        type="button"
+        class="app-chip"
+        :class="{ 'app-chip--active': props.subject === '' }"
+        @click="emit('update:subject', '')"
+      >
+        <span aria-hidden="true">🎲</span>
+        Tutte
+      </button>
+      <button
+        v-for="option in MENU_SUBJECTS"
+        :key="option.value"
+        type="button"
+        class="app-chip"
+        :class="{ 'app-chip--active': props.subject === option.value }"
+        @click="emit('update:subject', option.value)"
+      >
+        <span aria-hidden="true">{{ option.emoji }}</span>
+        {{ option.label }}
+      </button>
+    </div>
 
-      <label class="min-w-36">
-        <span class="mb-1 block text-xs font-bold uppercase tracking-wide text-slate-400">
-          Classe
-        </span>
+    <div class="flex flex-wrap items-center gap-2">
+      <label class="relative">
+        <span class="sr-only">Classe</span>
         <select
           :value="props.grade ?? ''"
-          class="w-full rounded-2xl border-2 border-brand-200 bg-white px-3 py-2.5 font-bold text-slate-700 outline-none transition focus:border-brand-500 focus:ring-4 focus:ring-brand-100"
+          class="min-h-[2.5rem] appearance-none rounded-full border-2 border-brand-100 bg-white py-2 pl-4 pr-9 text-sm font-bold text-slate-600 shadow-sm outline-none transition hover:border-brand-200 focus:border-brand-500"
           @change="onGrade"
         >
           <option value="">Tutte le classi</option>
@@ -56,15 +59,21 @@ function onGrade(event: Event) {
             {{ grade }}ª classe
           </option>
         </select>
+        <span
+          class="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-xs text-slate-400"
+          aria-hidden="true"
+        >
+          ▾
+        </span>
       </label>
 
       <button
         v-if="props.subject || props.grade !== null"
         type="button"
-        class="rounded-2xl bg-brand-50 px-4 py-2.5 font-display font-semibold text-brand-700 transition hover:bg-brand-100"
+        class="min-h-[2.5rem] rounded-full bg-brand-50 px-4 py-2 text-sm font-bold text-brand-700 transition hover:bg-brand-100"
         @click="emit('clear')"
       >
-        ✕ Azzera filtri
+        Azzera filtri
       </button>
     </div>
   </div>

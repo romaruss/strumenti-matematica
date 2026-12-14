@@ -685,7 +685,7 @@ onMounted(load)
                   :disabled="form.matching.pairs.length === 1"
                   @click="removePair(index)"
                 >
-                  ✕
+                  X
                 </GameButton>
               </div>
 
@@ -799,7 +799,7 @@ onMounted(load)
                   :disabled="form.trueFalse.statements.length === 1"
                   @click="removeStatement(index)"
                 >
-                  ✕
+                  X
                 </GameButton>
               </div>
 
@@ -859,7 +859,7 @@ onMounted(load)
                   :disabled="form.open.questions.length === 1"
                   @click="removeQuestion(index)"
                 >
-                  ✕
+                  X
                 </GameButton>
               </div>
 

@@ -65,19 +65,21 @@ onMounted(load)
 
 <template>
   <section class="page-wrap">
-    <header class="mb-6 flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 class="text-4xl font-bold text-brand-700">Utenti e permessi 👥</h1>
-        <p class="mt-1 text-lg text-slate-500">
+    <header class="page-toolbar">
+      <div class="min-w-0">
+        <h1 class="truncate font-display text-2xl font-bold text-brand-700 sm:text-3xl">
+          Utenti e permessi 👥
+        </h1>
+        <p class="hidden truncate text-sm text-slate-500 lg:block">
           Gestisci i livelli di accesso senza conservare dati personali.
         </p>
       </div>
-      <div class="flex flex-wrap gap-2">
+      <div class="flex shrink-0 flex-wrap gap-2">
         <RouterLink to="/admin/giochi">
           <GameButton variant="ghost">🎮 Visibilità giochi</GameButton>
         </RouterLink>
         <RouterLink to="/schede">
-          <GameButton variant="ghost">← Schede</GameButton>
+          <GameButton variant="ghost">Schede</GameButton>
         </RouterLink>
       </div>
     </header>

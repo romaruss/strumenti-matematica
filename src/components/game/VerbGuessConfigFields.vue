@@ -6,6 +6,8 @@ import {
   type VerbGuessField,
 } from '@/utils/generateVerb'
 
+withDefaults(defineProps<{ hideChallenge?: boolean }>(), { hideChallenge: false })
+
 const config = defineModel<VerbGuessConfig>({ required: true })
 
 function toggleGuessField(field: VerbGuessField, event: Event) {
@@ -26,7 +28,7 @@ function toggleGuessField(field: VerbGuessField, event: Event) {
 
 <template>
   <div class="space-y-5">
-    <VerbConfigFields :model-value="config" />
+    <VerbConfigFields :model-value="config" :hide-challenge="hideChallenge" />
 
     <div class="rounded-2xl bg-fun-purple/10 p-4">
       <p class="mb-1 font-display text-lg font-bold text-brand-700">

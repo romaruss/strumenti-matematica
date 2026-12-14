@@ -2,6 +2,8 @@ export interface AnswerFeedbackState {
   correct: boolean
   message: string
   illustration: string
+  correctAnswer?: string
+  timeout?: boolean
 }
 
 interface FeedbackEntry {
@@ -57,6 +59,15 @@ function nextFeedback(correct: boolean): FeedbackEntry {
 
 export function createAnswerFeedback(correct: boolean): AnswerFeedbackState {
   return { correct, ...nextFeedback(correct) }
+}
+
+export function createTimeoutFeedback(): AnswerFeedbackState {
+  return {
+    correct: false,
+    timeout: true,
+    message: 'Il tempo è scaduto! Guarda la risposta e poi continua.',
+    illustration: '⏰⏳',
+  }
 }
 
 export function calculateAnswerScore(

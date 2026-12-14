@@ -26,6 +26,9 @@ export function useVerbGame<T extends VerbGameConfig = VerbGameConfig>(
   if (typeof config.value.challenge !== 'boolean') {
     config.value.challenge = false
   }
+  if (typeof config.value.differentOrder !== 'boolean') {
+    config.value.differentOrder = false
+  }
   const showConfig = ref(false)
   const configError = ref('')
   const duel = computed(() => config.value.challenge === true)
@@ -44,6 +47,7 @@ export function useVerbGame<T extends VerbGameConfig = VerbGameConfig>(
     getDuration: () => config.value.gameTimer,
     getSoundEnabled: () => config.value.enableSound,
     getPlayerCount: () => (config.value.challenge === true ? 2 : 1),
+    getDifferentOrder: () => config.value.differentOrder,
   })
 
   const resultRows = computed(() =>

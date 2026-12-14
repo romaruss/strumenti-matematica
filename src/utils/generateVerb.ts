@@ -86,6 +86,7 @@ export interface VerbGameConfig {
   gameTimer: number
   enableSound: boolean
   challenge: boolean
+  differentOrder: boolean
 }
 
 export interface VerbGuessConfig extends VerbGameConfig {
@@ -297,6 +298,7 @@ export function createDefaultVerbConfig(): VerbGameConfig {
     gameTimer: 15,
     enableSound: false,
     challenge: false,
+    differentOrder: false,
   }
 }
 

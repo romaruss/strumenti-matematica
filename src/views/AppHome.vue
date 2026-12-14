@@ -21,7 +21,7 @@ const filteredGames = computed(() =>
 
 const title = computed(() => {
   if (subject.value === 'tema') return 'Giochi a tema'
-  return subject.value ? `Giochi di ${subjectName.value}` : 'Scegli un gioco!'
+  return subject.value ? `Giochi di ${subjectName.value}` : 'Scegli un gioco'
 })
 
 const subtitle = computed(() => {
@@ -45,14 +45,26 @@ const schedeLink = computed(() => {
 
 <template>
   <section class="page-wrap">
-    <div class="mb-6 text-center">
-      <h1 class="text-4xl font-bold text-brand-700 sm:text-5xl">{{ title }} 🎈</h1>
-      <p class="mt-2 text-lg text-slate-500">{{ subtitle }}</p>
-    </div>
+    <header class="mb-3 flex items-end justify-between gap-3">
+      <div class="min-w-0">
+        <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-400">
+          Catalogo giochi
+        </p>
+        <h1 class="truncate font-display text-2xl font-bold text-brand-700 sm:text-3xl lg:text-4xl">
+          {{ title }} 🎈
+        </h1>
+        <p class="mt-0.5 truncate text-sm text-slate-500 sm:text-base">{{ subtitle }}</p>
+      </div>
+      <span
+        class="hidden shrink-0 rounded-full bg-white px-3 py-1.5 text-sm font-bold text-brand-700 shadow-sm ring-1 ring-brand-100 sm:inline"
+      >
+        {{ filteredGames.length }} giochi
+      </span>
+    </header>
 
     <p
       v-if="$route.query.denied"
-      class="mb-4 rounded-2xl bg-fun-red/10 p-3 text-center font-semibold text-fun-red"
+      class="mb-3 rounded-2xl bg-fun-red/10 p-3 text-center font-semibold text-fun-red"
     >
       Il tuo livello di accesso non consente questa sezione.
     </p>
@@ -65,7 +77,10 @@ const schedeLink = computed(() => {
       @clear="clear"
     />
 
-    <div v-if="filteredGames.length" class="grid gap-5 sm:grid-cols-2">
+    <div
+      v-if="filteredGames.length"
+      class="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 2xl:grid-cols-5"
+    >
       <GameCard
         v-for="game in filteredGames"
         :key="game.to"
@@ -79,10 +94,7 @@ const schedeLink = computed(() => {
       />
     </div>
 
-    <div
-      v-else
-      class="rounded-4xl bg-white p-8 text-center shadow-fun ring-1 ring-brand-100"
-    >
+    <div v-else class="app-card p-6 text-center sm:p-8">
       <p class="text-xl font-bold text-slate-700">
         Nessun gioco disponibile per {{ emptySubject }}.
       </p>
@@ -94,21 +106,7 @@ const schedeLink = computed(() => {
       </RouterLink>
     </div>
 
-    <div
-      class="mt-8 flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-brand-50 p-5"
-    >
-      <div>
-        <h2 class="font-display text-xl font-bold text-brand-700">Cerchi schede didattiche?</h2>
-        <p class="text-slate-500">
-          Filtra attività e schede per materia e classe.
-        </p>
-      </div>
-      <RouterLink :to="schedeLink">
-        <GameButton variant="secondary">📄 Vai alle schede</GameButton>
-      </RouterLink>
-    </div>
-
-    <p v-if="hasFilters" class="mt-4 text-center text-sm text-slate-400">
+    <p v-if="hasFilters" class="mt-3 text-center text-xs text-slate-400">
       Filtri attivi<span v-if="subject"> · {{ subjectName }}</span
       ><span v-if="grade"> · {{ grade }}ª classe</span>
     </p>

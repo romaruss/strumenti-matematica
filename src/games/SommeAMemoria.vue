@@ -6,40 +6,25 @@ import GamePlayerPanel from '@/components/game/GamePlayerPanel.vue'
 import GameResultsOverlay from '@/components/game/GameResultsOverlay.vue'
 import GameScoreSummary from '@/components/game/GameScoreSummary.vue'
 import ResultsTable from '@/components/game/ResultsTable.vue'
-import ChallengeToggle from '@/components/game/ChallengeToggle.vue'
+import SommeConfigFields from '@/components/game/SommeConfigFields.vue'
 import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
-import SoundToggle from '@/components/ui/SoundToggle.vue'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useQuizDuel } from '@/composables/useQuizDuel'
 import { usePersistentState } from '@/composables/usePersistentState'
+import { DEFAULT_SOMME_CONFIG, type SommeConfig } from '@/utils/gameConfig'
 import type { Operation } from '@/utils/generateOperation'
-
-interface Config {
-  amici: boolean
-  entroDieci: boolean
-  uguali: boolean
-  finoVenti: boolean
-  enableSound: boolean
-  gameTimer: number
-  challenge: boolean
-}
 
 const MAX_OPERATIONS = 10
 
-const config = usePersistentState<Config>('somme-config', {
-  amici: true,
-  entroDieci: true,
-  uguali: true,
-  finoVenti: true,
-  enableSound: false,
-  gameTimer: 10,
-  challenge: false,
-})
+const config = usePersistentState<SommeConfig>('somme-config', DEFAULT_SOMME_CONFIG)
 
 if (typeof config.value.challenge !== 'boolean') {
   config.value.challenge = false
+}
+if (typeof config.value.differentOrder !== 'boolean') {
+  config.value.differentOrder = false
 }
 
 type Pair = [number, number]
@@ -80,6 +65,7 @@ const {
   getDuration: () => config.value.gameTimer,
   getSoundEnabled: () => config.value.enableSound,
   getPlayerCount: () => (config.value.challenge === true ? 2 : 1),
+  getDifferentOrder: () => config.value.differentOrder,
 })
 
 const columns = [
@@ -209,43 +195,7 @@ function restartGame() {
 
     <template #config>
       <ConfigPanel :open="showConfig" title="Configurazione" max-width="max-w-xl" @close="toggleConfig">
-        <div class="space-y-4">
-          <div class="grid gap-2 sm:grid-cols-2">
-            <label class="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 py-2">
-              <input v-model="config.amici" type="checkbox" class="fun-check" />
-              <span class="font-semibold text-slate-700">Amici del 10</span>
-            </label>
-            <label class="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 py-2">
-              <input v-model="config.entroDieci" type="checkbox" class="fun-check" />
-              <span class="font-semibold text-slate-700">A memoria entro il 10</span>
-            </label>
-            <label class="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 py-2">
-              <input v-model="config.uguali" type="checkbox" class="fun-check" />
-              <span class="font-semibold text-slate-700">Numeri uguali</span>
-            </label>
-            <label class="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 py-2">
-              <input v-model="config.finoVenti" type="checkbox" class="fun-check" />
-              <span class="font-semibold text-slate-700">A memoria fino a 20</span>
-            </label>
-          </div>
-          <div>
-            <label class="mb-1 block font-semibold text-slate-700">
-              Tempo per operazione: {{ config.gameTimer }}s
-            </label>
-            <input
-              v-model.number="config.gameTimer"
-              type="range"
-              min="5"
-              max="30"
-              class="w-full accent-brand-600"
-            />
-          </div>
-          <SoundToggle v-model="config.enableSound" />
-          <ChallengeToggle v-model="config.challenge" />
-          <p v-if="config.challenge" class="text-sm text-slate-500">
-            In modalità Sfida ogni giocatore ha la sua tastiera e il suo tempo.
-          </p>
-        </div>
+        <SommeConfigFields v-model="config" />
       </ConfigPanel>
     </template>
 

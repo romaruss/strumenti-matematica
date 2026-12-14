@@ -1,15 +1,20 @@
 <script setup lang="ts">
+import { nextTick, ref } from 'vue'
+
 const props = withDefaults(
   defineProps<{
     modelValue: string
     layout?: 'numeric' | 'text'
     allowPlus?: boolean
     disabled?: boolean
+    input?: HTMLInputElement | null
   }>(),
-  { layout: 'numeric', allowPlus: false, disabled: false },
+  { layout: 'numeric', allowPlus: false, disabled: false, input: null },
 )
 
 const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
+
+const root = ref<HTMLElement | null>(null)
 
 const numericKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫']
 
@@ -20,21 +25,52 @@ const textRows = [
   ['à', 'è', 'é', 'ì', 'ò', 'ù'],
 ]
 
+function targetInput(): HTMLInputElement | null {
+  if (props.input) return props.input
+  const panel = root.value?.closest('.game-player-panel')
+  const panelInput = panel?.querySelector<HTMLInputElement>('input.fun-input')
+  if (panelInput) return panelInput
+  return document.activeElement instanceof HTMLInputElement ? document.activeElement : null
+}
+
 function press(key: string) {
   if (props.disabled) return
+
+  const input = targetInput()
+  const value = props.modelValue
+  const start = input?.selectionStart ?? value.length
+  const end = input?.selectionEnd ?? start
+  let nextValue: string
+  let caret = start
+
   if (key === '⌫') {
-    emit('update:modelValue', props.modelValue.slice(0, -1))
-    return
+    if (start !== end) {
+      nextValue = value.slice(0, start) + value.slice(end)
+      caret = start
+    } else if (start > 0) {
+      nextValue = value.slice(0, start - 1) + value.slice(start)
+      caret = start - 1
+    } else {
+      return
+    }
+  } else if (key === 'C') {
+    nextValue = ''
+    caret = 0
+  } else {
+    const text = key === 'spazio' ? ' ' : key
+    nextValue = value.slice(0, start) + text + value.slice(end)
+    caret = start + text.length
   }
-  if (key === 'C') {
-    emit('update:modelValue', '')
-    return
+
+  emit('update:modelValue', nextValue)
+
+  if (input) {
+    void nextTick(() => {
+      if (!document.contains(input)) return
+      input.focus({ preventScroll: true })
+      input.setSelectionRange(caret, caret)
+    })
   }
-  if (key === 'spazio') {
-    emit('update:modelValue', `${props.modelValue} `)
-    return
-  }
-  emit('update:modelValue', props.modelValue + key)
 }
 
 function label(key: string) {
@@ -47,6 +83,7 @@ function label(key: string) {
 
 <template>
   <div
+    ref="root"
     class="touch-manipulation select-none"
     :class="layout === 'text' ? 'w-full max-w-xl' : 'w-full max-w-sm'"
   >

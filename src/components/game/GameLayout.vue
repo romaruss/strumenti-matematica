@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import TournamentMatchBar from '@/components/game/TournamentMatchBar.vue'
 import { isGameFocused } from '@/composables/useGameFocus'
 
 withDefaults(defineProps<{ title: string; emoji?: string; subtitle?: string }>(), {
@@ -11,6 +12,8 @@ withDefaults(defineProps<{ title: string; emoji?: string; subtitle?: string }>()
   <section
     :class="isGameFocused ? 'mx-auto flex h-full max-w-none flex-col px-1 py-1' : 'page-wrap'"
   >
+    <TournamentMatchBar />
+
     <header
       class="flex flex-wrap items-center justify-between"
       :class="isGameFocused ? 'mb-1 gap-2' : 'mb-6 gap-4'"
