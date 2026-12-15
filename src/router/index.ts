@@ -49,6 +49,11 @@ const router = createRouter({
       component: () => import('@/games/EstrazioneOperazioni.vue'),
     },
     {
+      path: '/equivalenze',
+      name: 'equivalenze',
+      component: () => import('@/games/GiocoEquivalenze.vue'),
+    },
+    {
       path: '/armadio-100',
       name: 'armadio100',
       component: () => import('@/games/NumeriArmadio100.vue'),

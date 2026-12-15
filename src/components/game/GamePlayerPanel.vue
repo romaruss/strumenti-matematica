@@ -1,21 +1,22 @@
 <script setup lang="ts">
-import AnswerFeedback from '@/components/game/AnswerFeedback.vue'
-import ProgressDots from '@/components/game/ProgressDots.vue'
-import TimeBar from '@/components/game/TimeBar.vue'
-import type { QuizPlayerState } from '@/composables/useQuizDuel'
+import AnswerFeedback from '@/components/game/AnswerFeedback.vue';
+import ProgressDots from '@/components/game/ProgressDots.vue';
+import TimeBar from '@/components/game/TimeBar.vue';
+import type { QuizPlayerState } from '@/composables/useQuizDuel';
 
 withDefaults(
   defineProps<{
-    player: QuizPlayerState<unknown>
-    label: string
-    duel: boolean
-    timerVariant?: 'green' | 'blue' | 'pink' | 'amber'
-    shape?: 'dot' | 'square'
+    player: QuizPlayerState<unknown>;
+    label: string;
+    duel: boolean;
+    timerVariant?: 'green' | 'blue' | 'pink' | 'amber';
+    shape?: 'dot' | 'square';
+    showTimer?: boolean;
   }>(),
-  { timerVariant: 'blue', shape: 'dot' },
-)
+  { timerVariant: 'blue', shape: 'dot', showTimer: true },
+);
 
-defineEmits<{ (e: 'continue'): void }>()
+defineEmits<{ (e: 'continue'): void }>();
 </script>
 
 <template>
@@ -34,7 +35,7 @@ defineEmits<{ (e: 'continue'): void }>()
     </div>
 
     <div class="mt-4 space-y-3">
-      <div class="flex items-center gap-3">
+      <div v-if="showTimer" class="flex items-center gap-3">
         <span class="text-xl">⏱️</span>
         <TimeBar :progress="player.progress" :variant="timerVariant" />
         <span class="w-10 text-right font-bold text-slate-600">{{ player.remaining }}s</span>

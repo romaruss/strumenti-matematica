@@ -1542,61 +1542,6 @@ export const CATALOG_CONTENT: Record<string, CatalogContent> = {
       },
     ],
   },
-  equivalenze: {
-    kind: 'quiz',
-    questions: [
-      {
-        prompt: 'Lunghezza: 3 m = ______ cm',
-        choices: ['300 cm', '30 cm', '3.000 cm'],
-        answer: '300 cm',
-      },
-      {
-        prompt: 'Lunghezza: 2,5 km = ______ m',
-        choices: ['2.500 m', '250 m', '25 m'],
-        answer: '2.500 m',
-      },
-      {
-        prompt: 'Lunghezza: 450 mm = ______ cm',
-        choices: ['45 cm', '4,5 cm', '4.500 cm'],
-        answer: '45 cm',
-      },
-      {
-        prompt: 'Massa: 4 kg = ______ g',
-        choices: ['4.000 g', '400 g', '40 g'],
-        answer: '4.000 g',
-      },
-      {
-        prompt: 'Massa: 600 g = ______ hg',
-        choices: ['6 hg', '60 hg', '0,6 hg'],
-        answer: '6 hg',
-      },
-      {
-        prompt: 'Massa: 3,2 hg = ______ g',
-        choices: ['320 g', '32 g', '3.200 g'],
-        answer: '320 g',
-      },
-      {
-        prompt: 'Massa: 85 dag = ______ g',
-        choices: ['850 g', '8,5 g', '8.500 g'],
-        answer: '850 g',
-      },
-      {
-        prompt: 'Capacità: 5 l = ______ ml',
-        choices: ['5.000 ml', '500 ml', '50 ml'],
-        answer: '5.000 ml',
-      },
-      {
-        prompt: 'Capacità: 250 cl = ______ l',
-        choices: ['2,5 l', '25 l', '0,25 l'],
-        answer: '2,5 l',
-      },
-      {
-        prompt: 'Capacità: 9 l = ______ dl',
-        choices: ['90 dl', '900 dl', '0,9 dl'],
-        answer: '90 dl',
-      },
-    ],
-  },
   'ripasso-finale': {
     kind: 'quiz',
     questions: [

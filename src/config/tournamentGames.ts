@@ -1,17 +1,17 @@
-import type { Subject } from '@shared/schema'
-import { MANUAL_GAME_KEY, type Tournament } from '@shared/tournament'
-import { CATALOG_GAMES } from './catalogGames'
-import { setTournamentOverride } from '@/composables/usePersistentState'
+import type { Subject } from '@shared/schema';
+import { MANUAL_GAME_KEY, type Tournament } from '@shared/tournament';
+import { CATALOG_GAMES } from './catalogGames';
+import { setTournamentOverride } from '@/composables/usePersistentState';
 
 export interface TournamentGameDefinition {
-  key: string
-  title: string
-  emoji: string
-  description: string
-  subject: Subject
-  grade: [number, ...number[]]
-  storageKey?: string
-  supportsDuel: boolean
+  key: string;
+  title: string;
+  emoji: string;
+  description: string;
+  subject: Subject;
+  grade: [number, ...number[]];
+  storageKey?: string;
+  supportsDuel: boolean;
 }
 
 export const MANUAL_TOURNAMENT_GAME: TournamentGameDefinition = {
@@ -22,7 +22,7 @@ export const MANUAL_TOURNAMENT_GAME: TournamentGameDefinition = {
   subject: 'altro',
   grade: [1, 2, 3, 4, 5],
   supportsDuel: true,
-}
+};
 
 const customGames: TournamentGameDefinition[] = [
   {
@@ -33,6 +33,16 @@ const customGames: TournamentGameDefinition[] = [
     subject: 'matematica',
     grade: [1, 2, 3, 4, 5],
     storageKey: 'operazioni-config',
+    supportsDuel: true,
+  },
+  {
+    key: '/equivalenze',
+    title: 'Equivalenze',
+    emoji: '📏',
+    description: 'Converti misure con scala, virgola, tabella e modalità interattiva.',
+    subject: 'matematica',
+    grade: [3, 4, 5],
+    storageKey: 'equivalenze-config',
     supportsDuel: true,
   },
   {
@@ -95,7 +105,7 @@ const customGames: TournamentGameDefinition[] = [
     storageKey: 'verbi-caratteristiche-config',
     supportsDuel: true,
   },
-]
+];
 
 const catalogGames: TournamentGameDefinition[] = CATALOG_GAMES.filter(
   (game) => game.kind === 'quiz',
@@ -107,30 +117,30 @@ const catalogGames: TournamentGameDefinition[] = CATALOG_GAMES.filter(
   subject: game.subject,
   grade: game.grade,
   supportsDuel: false,
-}))
+}));
 
 export const TOURNAMENT_GAMES: TournamentGameDefinition[] = [
   MANUAL_TOURNAMENT_GAME,
   ...customGames,
   ...catalogGames,
-]
+];
 
 export function isManualTournament(tournament: Pick<Tournament, 'gameKeys'>): boolean {
-  return tournament.gameKeys.includes(MANUAL_GAME_KEY)
+  return tournament.gameKeys.includes(MANUAL_GAME_KEY);
 }
 
 export function tournamentGameDefinition(key: string): TournamentGameDefinition | null {
-  return TOURNAMENT_GAMES.find((game) => game.key === key) ?? null
+  return TOURNAMENT_GAMES.find((game) => game.key === key) ?? null;
 }
 
 export function snapshotGameConfig(gameKey: string): unknown {
-  const game = tournamentGameDefinition(gameKey)
-  if (!game?.storageKey) return {}
+  const game = tournamentGameDefinition(gameKey);
+  if (!game?.storageKey) return {};
   try {
-    const stored = localStorage.getItem(game.storageKey)
-    return stored === null ? {} : (JSON.parse(stored) as unknown)
+    const stored = localStorage.getItem(game.storageKey);
+    return stored === null ? {} : (JSON.parse(stored) as unknown);
   } catch {
-    return {}
+    return {};
   }
 }
 
@@ -139,13 +149,13 @@ export function applyTournamentGameOverride(
   gameConfigs: Record<string, unknown>,
   matchMode: 'turns' | 'duel',
 ): void {
-  const game = tournamentGameDefinition(gameKey)
-  if (!game?.storageKey) return
-  const raw = gameConfigs[gameKey]
+  const game = tournamentGameDefinition(gameKey);
+  if (!game?.storageKey) return;
+  const raw = gameConfigs[gameKey];
   const config =
     raw && typeof raw === 'object' && !Array.isArray(raw)
       ? { ...(raw as Record<string, unknown>) }
-      : {}
-  config.challenge = matchMode === 'duel'
-  setTournamentOverride(game.storageKey, config)
+      : {};
+  config.challenge = matchMode === 'duel';
+  setTournamentOverride(game.storageKey, config);
 }

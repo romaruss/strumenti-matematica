@@ -1,83 +1,84 @@
 <script setup lang="ts">
-import { nextTick, ref } from 'vue'
+import { nextTick, ref } from 'vue';
 
 const props = withDefaults(
   defineProps<{
-    modelValue: string
-    layout?: 'numeric' | 'text'
-    allowPlus?: boolean
-    disabled?: boolean
-    input?: HTMLInputElement | null
+    modelValue: string;
+    layout?: 'numeric' | 'text';
+    allowPlus?: boolean;
+    allowComma?: boolean;
+    disabled?: boolean;
+    input?: HTMLInputElement | null;
   }>(),
-  { layout: 'numeric', allowPlus: false, disabled: false, input: null },
-)
+  { layout: 'numeric', allowPlus: false, allowComma: false, disabled: false, input: null },
+);
 
-const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>()
+const emit = defineEmits<{ (e: 'update:modelValue', value: string): void }>();
 
-const root = ref<HTMLElement | null>(null)
+const root = ref<HTMLElement | null>(null);
 
-const numericKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫']
+const numericKeys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '⌫'];
 
 const textRows = [
   ['q', 'w', 'e', 'r', 't', 'y', 'u', 'i', 'o', 'p'],
   ['a', 's', 'd', 'f', 'g', 'h', 'j', 'k', 'l'],
   ['z', 'x', 'c', 'v', 'b', 'n', 'm'],
   ['à', 'è', 'é', 'ì', 'ò', 'ù'],
-]
+];
 
 function targetInput(): HTMLInputElement | null {
-  if (props.input) return props.input
-  const panel = root.value?.closest('.game-player-panel')
-  const panelInput = panel?.querySelector<HTMLInputElement>('input.fun-input')
-  if (panelInput) return panelInput
-  return document.activeElement instanceof HTMLInputElement ? document.activeElement : null
+  if (props.input) return props.input;
+  const panel = root.value?.closest('.game-player-panel');
+  const panelInput = panel?.querySelector<HTMLInputElement>('input.fun-input');
+  if (panelInput) return panelInput;
+  return document.activeElement instanceof HTMLInputElement ? document.activeElement : null;
 }
 
 function press(key: string) {
-  if (props.disabled) return
+  if (props.disabled) return;
 
-  const input = targetInput()
-  const value = props.modelValue
-  const start = input?.selectionStart ?? value.length
-  const end = input?.selectionEnd ?? start
-  let nextValue: string
-  let caret = start
+  const input = targetInput();
+  const value = props.modelValue;
+  const start = input?.selectionStart ?? value.length;
+  const end = input?.selectionEnd ?? start;
+  let nextValue: string;
+  let caret = start;
 
   if (key === '⌫') {
     if (start !== end) {
-      nextValue = value.slice(0, start) + value.slice(end)
-      caret = start
+      nextValue = value.slice(0, start) + value.slice(end);
+      caret = start;
     } else if (start > 0) {
-      nextValue = value.slice(0, start - 1) + value.slice(start)
-      caret = start - 1
+      nextValue = value.slice(0, start - 1) + value.slice(start);
+      caret = start - 1;
     } else {
-      return
+      return;
     }
   } else if (key === 'C') {
-    nextValue = ''
-    caret = 0
+    nextValue = '';
+    caret = 0;
   } else {
-    const text = key === 'spazio' ? ' ' : key
-    nextValue = value.slice(0, start) + text + value.slice(end)
-    caret = start + text.length
+    const text = key === 'spazio' ? ' ' : key;
+    nextValue = value.slice(0, start) + text + value.slice(end);
+    caret = start + text.length;
   }
 
-  emit('update:modelValue', nextValue)
+  emit('update:modelValue', nextValue);
 
   if (input) {
     void nextTick(() => {
-      if (!document.contains(input)) return
-      input.focus({ preventScroll: true })
-      input.setSelectionRange(caret, caret)
-    })
+      if (!document.contains(input)) return;
+      input.focus({ preventScroll: true });
+      input.setSelectionRange(caret, caret);
+    });
   }
 }
 
 function label(key: string) {
-  if (key === '⌫') return '⌫'
-  if (key === 'C') return 'C'
-  if (key === 'spazio') return 'spazio'
-  return key
+  if (key === '⌫') return '⌫';
+  if (key === 'C') return 'C';
+  if (key === 'spazio') return 'spazio';
+  return key;
 }
 </script>
 
@@ -98,6 +99,16 @@ function label(key: string) {
         @click="press(key)"
       >
         {{ label(key) }}
+      </button>
+      <button
+        v-if="allowComma"
+        type="button"
+        class="col-span-3 flex h-9 items-center justify-center rounded-xl bg-brand-50 text-lg font-bold text-brand-700 shadow-sm ring-1 ring-brand-100 transition active:scale-95 active:bg-brand-100"
+        aria-label="Virgola"
+        :disabled="disabled"
+        @click="press(',')"
+      >
+        ,
       </button>
       <button
         v-if="allowPlus"

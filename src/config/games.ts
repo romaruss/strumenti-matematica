@@ -33,6 +33,15 @@ export const GAMES: GameDefinition[] = [
     grade: [1, 2, 3, 4, 5],
   },
   {
+    to: '/equivalenze',
+    emoji: '📏',
+    title: 'Equivalenze',
+    description: 'Converti misure con scala, virgola, tabella e modalità interattiva.',
+    color: 'from-fun-teal to-brand-500',
+    subject: 'matematica',
+    grade: [3, 4, 5],
+  },
+  {
     to: '/armadio-100',
     emoji: '🎯',
     title: 'Armadio del 100',

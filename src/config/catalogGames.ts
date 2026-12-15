@@ -1,15 +1,15 @@
-import type { Subject } from '@shared/schema'
+import type { Subject } from '@shared/schema';
 
-export type CatalogGameKind = 'quiz' | 'melody' | 'wordsearch'
+export type CatalogGameKind = 'quiz' | 'melody' | 'wordsearch';
 
 export interface CatalogGameMeta {
-  slug: string
-  emoji: string
-  title: string
-  description: string
-  subject: Subject
-  grade: [number, ...number[]]
-  kind: CatalogGameKind
+  slug: string;
+  emoji: string;
+  title: string;
+  description: string;
+  subject: Subject;
+  grade: [number, ...number[]];
+  kind: CatalogGameKind;
 }
 
 export const CATALOG_GAMES: CatalogGameMeta[] = [
@@ -212,15 +212,6 @@ export const CATALOG_GAMES: CatalogGameMeta[] = [
     kind: 'wordsearch',
   },
   {
-    slug: 'equivalenze',
-    emoji: '📏',
-    title: 'Equivalenze',
-    description: 'Converti misure di lunghezza, massa e capacità.',
-    subject: 'matematica',
-    grade: [4, 5],
-    kind: 'quiz',
-  },
-  {
     slug: 'ripasso-finale',
     emoji: '🎓',
     title: 'Ripasso finale',
@@ -229,4 +220,4 @@ export const CATALOG_GAMES: CatalogGameMeta[] = [
     grade: [4, 5],
     kind: 'quiz',
   },
-]
+];

@@ -1,4 +1,21 @@
+import type { EquivalenzaFamilyId } from '@/utils/generateEquivalenza';
 import type { SelectedOptions } from '@/utils/generateOperation';
+
+export interface EquivalenzeConfig {
+  families: Record<EquivalenzaFamilyId, boolean>;
+  includeSubmultiples: boolean;
+  allowComma: boolean;
+  showScale: boolean;
+  interactiveMode: boolean;
+  tableMode: boolean;
+  enableSound: boolean;
+  questionsCount: number;
+  gameTimer: number;
+  timerEnabled: boolean;
+  digitalAnswer: boolean;
+  challenge: boolean;
+  differentOrder: boolean;
+}
 
 export interface OperazioniConfig {
   sectionEnabled: Record<keyof SelectedOptions, boolean>;
@@ -134,6 +151,27 @@ export const DEFAULT_ARMADIO_CONFIG: ArmadioConfig = {
 
 export const DEFAULT_QUANTITA_OCCHIO_CONFIG: QuantitaOcchioConfig = {
   dotCount: 10,
+};
+
+export const DEFAULT_EQUIVALENZE_CONFIG: EquivalenzeConfig = {
+  families: {
+    numeri: true,
+    lunghezza: true,
+    massa: true,
+    capacita: true,
+  },
+  includeSubmultiples: true,
+  allowComma: false,
+  showScale: true,
+  interactiveMode: false,
+  tableMode: false,
+  enableSound: false,
+  questionsCount: 10,
+  gameTimer: 20,
+  timerEnabled: true,
+  digitalAnswer: false,
+  challenge: false,
+  differentOrder: false,
 };
 
 export function operazioniChildDisabled(
