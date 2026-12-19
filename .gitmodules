@@ -1,0 +1,3 @@
+[submodule "packages/lavagna"]
+	path = packages/lavagna
+	url = https://github.com/romaruss/lavagna-lim.git
