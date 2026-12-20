@@ -37,9 +37,9 @@ for (const family of EQUIVALENZA_FAMILIES) {
   }
 }
 if (typeof config.value.includeSubmultiples !== 'boolean') config.value.includeSubmultiples = true;
+if (typeof config.value.includeThousands !== 'boolean') config.value.includeThousands = false;
 if (typeof config.value.allowComma !== 'boolean') config.value.allowComma = false;
 if (typeof config.value.showScale !== 'boolean') config.value.showScale = true;
-if (typeof config.value.interactiveMode !== 'boolean') config.value.interactiveMode = false;
 if (typeof config.value.tableMode !== 'boolean') config.value.tableMode = false;
 if (typeof config.value.enableSound !== 'boolean') config.value.enableSound = false;
 if (typeof config.value.questionsCount !== 'number') config.value.questionsCount = 10;
@@ -50,7 +50,6 @@ if (typeof config.value.challenge !== 'boolean') config.value.challenge = false;
 if (typeof config.value.differentOrder !== 'boolean') config.value.differentOrder = false;
 
 if (!config.value.showScale) {
-  config.value.interactiveMode = false;
   config.value.tableMode = false;
 }
 if (config.value.challenge) config.value.digitalAnswer = true;
@@ -66,7 +65,6 @@ watch(
   () => config.value.showScale,
   (showScale) => {
     if (showScale) return;
-    config.value.interactiveMode = false;
     config.value.tableMode = false;
   },
 );
@@ -141,6 +139,7 @@ function startGame() {
   const selected = generateEquivalenze(config.value.questionsCount, {
     families: config.value.families,
     includeSubmultiples: config.value.includeSubmultiples,
+    includeThousands: config.value.includeThousands,
     allowComma: config.value.allowComma,
     tableMode: config.value.showScale && config.value.tableMode,
   });

@@ -11,11 +11,13 @@ export interface EquivalenzaFamily {
   label: string;
   emoji: string;
   units: EquivalenzaUnit[];
+  thousandsUnits?: EquivalenzaUnit[];
 }
 
 export interface EquivalenzaGenerationOptions {
   families: Record<EquivalenzaFamilyId, boolean>;
   includeSubmultiples: boolean;
+  includeThousands: boolean;
   allowComma: boolean;
   tableMode: boolean;
 }
@@ -84,6 +86,11 @@ export const EQUIVALENZA_FAMILIES: EquivalenzaFamily[] = [
       { symbol: 'cg', name: 'centigrammi', power: -2 },
       { symbol: 'mg', name: 'milligrammi', power: -3 },
     ],
+    thousandsUnits: [
+      { symbol: 'Mg', name: 'megagrammi', power: 6 },
+      { symbol: '100 kg', name: 'centinaia di kg', power: 5 },
+      { symbol: '10 kg', name: 'decine di kg', power: 4 },
+    ],
   },
   {
     id: 'capacita',
@@ -106,9 +113,14 @@ export const EQUIVALENZA_FAMILY_IDS = EQUIVALENZA_FAMILIES.map((family) => famil
 export function unitsForFamily(
   family: EquivalenzaFamily,
   includeSubmultiples: boolean,
+  includeThousands = false,
 ): EquivalenzaUnit[] {
-  if (includeSubmultiples) return family.units;
-  return family.units.filter((unit) => unit.power >= 0);
+  const units =
+    includeThousands && family.thousandsUnits
+      ? [...family.thousandsUnits, ...family.units]
+      : family.units;
+  if (includeSubmultiples) return units;
+  return units.filter((unit) => unit.power >= 0);
 }
 
 export function formatItalianNumber(value: number): string {
@@ -171,13 +183,13 @@ export function generateEquivalenza(
   const enabled = EQUIVALENZA_FAMILIES.filter(
     (family) =>
       options.families[family.id] !== false &&
-      unitsForFamily(family, options.includeSubmultiples).length >= 2,
+      unitsForFamily(family, options.includeSubmultiples, options.includeThousands).length >= 2,
   );
   const fallback = EQUIVALENZA_FAMILIES.find(
     (family) => family.id === 'lunghezza',
   ) as EquivalenzaFamily;
   const family = enabled.length > 0 ? enabled[randomInt(random, 0, enabled.length - 1)] : fallback;
-  const units = unitsForFamily(family, options.includeSubmultiples);
+  const units = unitsForFamily(family, options.includeSubmultiples, options.includeThousands);
   const [fromIndex, toIndex] = pickPair(units, options.tableMode, random);
   const from = units[fromIndex];
   const to = units[toIndex];

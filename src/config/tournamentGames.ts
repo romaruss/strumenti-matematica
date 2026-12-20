@@ -39,7 +39,7 @@ const customGames: TournamentGameDefinition[] = [
     key: '/equivalenze',
     title: 'Equivalenze',
     emoji: '📏',
-    description: 'Converti misure con scala, virgola, tabella e modalità interattiva.',
+    description: 'Converti misure con scala, virgola e tabella.',
     subject: 'matematica',
     grade: [3, 4, 5],
     storageKey: 'equivalenze-config',

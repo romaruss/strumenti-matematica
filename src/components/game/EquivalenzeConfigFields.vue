@@ -10,15 +10,24 @@ withDefaults(defineProps<{ hideChallenge?: boolean }>(), { hideChallenge: false 
 
 const config = defineModel<EquivalenzeConfig>({ required: true });
 
-const visualMode = computed(() => config.value.interactiveMode || config.value.tableMode);
+const thousandsAvailable = computed(
+  () => config.value.families.massa || config.value.families.numeri,
+);
 
 watch(
   () => config.value.showScale,
   (showScale) => {
     if (showScale) return;
-    config.value.interactiveMode = false;
     config.value.tableMode = false;
   },
+);
+
+watch(
+  thousandsAvailable,
+  (available) => {
+    if (!available) config.value.includeThousands = false;
+  },
+  { immediate: true },
 );
 
 watch(
@@ -42,6 +51,29 @@ watch(
           <input v-model="config.families[family.id]" type="checkbox" class="fun-check" />
           <span class="font-semibold text-slate-700">{{ family.emoji }} {{ family.label }}</span>
         </label>
+      </div>
+      <div class="mt-3 border-t border-brand-100 pt-3">
+        <label
+          class="flex items-center gap-2"
+          :class="thousandsAvailable ? 'cursor-pointer' : 'cursor-not-allowed opacity-40'"
+          :title="
+            thousandsAvailable
+              ? 'Include megagrammi, centinaia e decine di kg. I numeri includono già milioni, centinaia e decine di migliaia.'
+              : 'Disponibile con Grammi o Numeri attivi.'
+          "
+        >
+          <input
+            v-model="config.includeThousands"
+            type="checkbox"
+            class="fun-check"
+            :disabled="!thousandsAvailable"
+          />
+          <span class="font-semibold text-slate-700">Ordine delle migliaia</span>
+        </label>
+        <p class="mt-1 text-xs text-slate-500">
+          Aggiunge megagrammi, centinaia e decine di kg. Per i numeri sono già presenti milioni,
+          centinaia e decine di migliaia.
+        </p>
       </div>
     </div>
 
@@ -68,20 +100,6 @@ watch(
         <label
           class="flex items-center gap-2"
           :class="config.showScale ? 'cursor-pointer' : 'cursor-not-allowed opacity-40'"
-          title="Trascina il quadratino con la virgola sulla marca dell'unità corretta."
-        >
-          <input
-            v-model="config.interactiveMode"
-            type="checkbox"
-            class="fun-check"
-            :disabled="!config.showScale"
-            title="Trascina il quadratino con la virgola sulla marca dell'unità corretta."
-          />
-          <span class="font-semibold text-slate-700">Modalità interattiva</span>
-        </label>
-        <label
-          class="flex items-center gap-2"
-          :class="config.showScale ? 'cursor-pointer' : 'cursor-not-allowed opacity-40'"
           title="Aggiungi o togli gli zeri nei quadratini sotto le marche per completare l'equivalenza."
         >
           <input
@@ -95,7 +113,7 @@ watch(
         </label>
       </div>
       <p class="text-xs text-slate-500">
-        Interattiva e tabella richiedono la scala e possono essere attive insieme.
+        La modalità tabella richiede la scala e sostituisce la risposta digitale.
       </p>
     </div>
 
@@ -135,12 +153,12 @@ watch(
           v-model="config.digitalAnswer"
           type="checkbox"
           class="fun-check"
-          :disabled="visualMode"
+          :disabled="config.tableMode"
         />
         <span class="font-semibold text-slate-700">Risposta digitale</span>
       </label>
-      <p v-if="visualMode" class="text-xs text-slate-500 sm:col-span-2">
-        La modalità scelta sulla scala sostituisce la risposta digitale.
+      <p v-if="config.tableMode" class="text-xs text-slate-500 sm:col-span-2">
+        La modalità tabella sostituisce la risposta digitale.
       </p>
       <p v-else-if="config.timerEnabled" class="text-xs text-slate-500 sm:col-span-2">
         Con il timer attivo la domanda passa da sola allo scadere del tempo.

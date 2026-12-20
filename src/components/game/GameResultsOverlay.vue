@@ -1,8 +1,9 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted } from 'vue'
 
-const props = withDefaults(defineProps<{ open: boolean; title?: string }>(), {
+const props = withDefaults(defineProps<{ open: boolean; title?: string; wide?: boolean }>(), {
   title: 'Risultati',
+  wide: false,
 })
 
 const emit = defineEmits<{ (e: 'close'): void }>()
@@ -23,7 +24,8 @@ onBeforeUnmount(() => window.removeEventListener('keydown', onKey))
       @click.self="emit('close')"
     >
       <div
-        class="max-h-[92vh] w-full max-w-4xl overflow-y-auto rounded-3xl bg-white p-4 shadow-fun-lg sm:p-6"
+        class="max-h-[92vh] w-full overflow-y-auto rounded-3xl bg-white p-4 shadow-fun-lg sm:p-6"
+        :class="wide ? 'max-w-5xl' : 'max-w-4xl'"
       >
         <header class="mb-4 flex items-center justify-between gap-4">
           <h2 class="font-display text-2xl font-bold text-brand-700">📊 {{ title }}</h2>

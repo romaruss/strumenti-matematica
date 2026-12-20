@@ -152,6 +152,7 @@ function restartGame() {
     title="Operazioni"
     emoji="🔢"
     subtitle="Addizioni, sottrazioni, moltiplicazioni e divisioni a tempo"
+    fit
   >
     <template #actions>
       <GameButton variant="secondary" :disabled="started" @click="toggleConfig">
@@ -165,7 +166,7 @@ function restartGame() {
       </ConfigPanel>
     </template>
 
-    <div class="grid h-full min-h-0 gap-2" :class="duel ? 'lg:grid-cols-2' : ''">
+    <div class="grid min-h-0 flex-1 gap-2" :class="duel ? 'lg:grid-cols-2' : ''">
       <GamePlayerPanel
         v-for="player in activePlayers"
         :key="player.id"
@@ -174,6 +175,7 @@ function restartGame() {
         :duel="duel"
         timer-variant="green"
         shape="dot"
+        fill
         @continue="continuePlayer(player.id)"
       >
         <template v-if="player.current">
@@ -237,10 +239,13 @@ function restartGame() {
       <GameResultsOverlay
         :open="showResults"
         title="Risultati operazioni"
+        wide
         @close="showResults = false"
       >
-        <GameScoreSummary :players="activePlayers" :duel="duel" />
-        <ResultsTable title="Risposte corrette" :columns="columns" :rows="resultRows" />
+        <div class="grid gap-3 lg:grid-cols-[minmax(13rem,16rem)_minmax(0,1fr)]">
+          <GameScoreSummary :players="activePlayers" :duel="duel" compact />
+          <ResultsTable title="Risposte corrette" :columns="columns" :rows="resultRows" compact split />
+        </div>
       </GameResultsOverlay>
     </template>
   </GameLayout>

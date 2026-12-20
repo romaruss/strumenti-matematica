@@ -25,19 +25,13 @@ const emit = defineEmits<{
 }>();
 
 const answer = ref('');
-const markerIndex = ref(props.question.fromIndex);
 const toggled = reactive<Record<number, boolean>>({});
 const commaAfter = ref<number | null>(null);
 
 const showScale = computed(() => props.config.showScale);
-const interactive = computed(() => props.config.showScale && props.config.interactiveMode);
 const table = computed(() => props.config.showScale && props.config.tableMode);
 const commaEnabled = computed(() => table.value && props.config.allowComma);
-const digitalMode = computed(
-  () => !interactive.value && !table.value && (props.config.digitalAnswer || props.duel),
-);
-const canConfirmInteractive = computed(() => markerIndex.value !== props.question.fromIndex);
-const selectedMarker = computed(() => props.question.units[markerIndex.value]?.name ?? '');
+const digitalMode = computed(() => !table.value && (props.config.digitalAnswer || props.duel));
 
 const initialDigits = computed(() =>
   placeValueDigits(props.question.value, props.question.fromIndex),
@@ -91,7 +85,6 @@ watch(
   () => props.question.signature,
   () => {
     answer.value = '';
-    markerIndex.value = props.question.fromIndex;
     commaAfter.value = null;
     for (const key of Object.keys(toggled)) delete toggled[Number(key)];
   },
@@ -122,11 +115,6 @@ function submitDigital() {
   emit('submit', correct);
 }
 
-function submitInteractive() {
-  if (!canConfirmInteractive.value) return;
-  emit('submit', markerIndex.value === props.question.toIndex);
-}
-
 function submitTable() {
   emit('submit', tableCorrect.value);
 }
@@ -139,14 +127,11 @@ function submitTable() {
         :units="question.units"
         :from-index="question.fromIndex"
         :to-index="question.toIndex"
-        :interactive="interactive"
-        :marker-index="markerIndex"
         :disabled="disabled"
         :table-cells="tableCells"
         :table-disabled="disabled"
         :comma-enabled="commaEnabled"
         :comma-after="commaAfter"
-        @update:marker-index="markerIndex = $event"
         @toggle-cell="toggleTable"
         @toggle-comma="toggleComma"
       />
@@ -154,21 +139,6 @@ function submitTable() {
 
     <div class="animate-pop font-display text-4xl font-bold text-slate-800 sm:text-5xl">
       {{ question.prompt }}
-    </div>
-
-    <div v-if="interactive" class="flex w-full max-w-md flex-col items-center gap-2">
-      <p class="text-sm font-semibold text-slate-500">
-        Virgola su:
-        <span class="text-brand-700">{{ selectedMarker }}</span>
-      </p>
-      <GameButton
-        v-if="canConfirmInteractive"
-        variant="primary"
-        :disabled="disabled"
-        @click="submitInteractive"
-      >
-        {{ table ? 'Controlla virgola' : 'Controlla' }}
-      </GameButton>
     </div>
 
     <div v-if="table" class="flex w-full max-w-md flex-col items-center gap-2">
@@ -186,7 +156,7 @@ function submitTable() {
           Pulisci zeri
         </GameButton>
         <GameButton variant="primary" :disabled="disabled" @click="submitTable">
-          {{ interactive ? 'Controlla tabella' : 'Controlla' }}
+          Controlla
         </GameButton>
       </div>
     </div>
@@ -213,7 +183,7 @@ function submitTable() {
       />
     </template>
 
-    <p v-else-if="!interactive && !table" class="text-sm text-slate-500">
+    <p v-else-if="!table" class="text-sm text-slate-500">
       Risolvi a mente: il tempo scorre!
     </p>
   </div>

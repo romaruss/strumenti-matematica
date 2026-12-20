@@ -46,6 +46,9 @@ const equivalenze = usePersistentState<EquivalenzeConfig>('equivalenze-config', 
   ...DEFAULT_EQUIVALENZE_CONFIG,
   families: { ...DEFAULT_EQUIVALENZE_CONFIG.families },
 });
+if (typeof equivalenze.value.includeThousands !== 'boolean') {
+  equivalenze.value.includeThousands = false;
+}
 const coniugazione = usePersistentState<VerbGameConfig>(
   'verbi-coniugazione-config',
   createDefaultVerbConfig(),

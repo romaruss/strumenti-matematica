@@ -4,9 +4,9 @@ import type { SelectedOptions } from '@/utils/generateOperation';
 export interface EquivalenzeConfig {
   families: Record<EquivalenzaFamilyId, boolean>;
   includeSubmultiples: boolean;
+  includeThousands: boolean;
   allowComma: boolean;
   showScale: boolean;
-  interactiveMode: boolean;
   tableMode: boolean;
   enableSound: boolean;
   questionsCount: number;
@@ -56,11 +56,45 @@ export interface ArmadioConfig {
   differentOrder: boolean;
 }
 
+export type QuantitaOcchioMode = 'free' | 'quantity' | 'operations';
+
 export interface QuantitaOcchioConfig {
   dotCount: number;
+  mode: QuantitaOcchioMode;
+  questionsCount: number;
+  gameTimer: number;
+  timerEnabled: boolean;
+  enableSound: boolean;
+  showSelectionCount: boolean;
 }
 
 export const QUANTITA_OCCHIO_OPTIONS = [5, 10, 20, 100] as const;
+
+export const QUANTITA_OCCHIO_QUESTION_COUNTS = [5, 10, 15, 20] as const;
+
+export const QUANTITA_OCCHIO_MODES: {
+  value: QuantitaOcchioMode;
+  label: string;
+  description: string;
+}[] = [
+  {
+    value: 'free',
+    label: 'Gioco libero',
+    description: 'Colora e deseleziona i pallini con un clic, una trascinata o un rettangolo.',
+  },
+  {
+    value: 'quantity',
+    label: 'Quantità indicata',
+    description:
+      'Viene estratto un numero entro la quantità di pallini mostrati: seleziona proprio quella quantità.',
+  },
+  {
+    value: 'operations',
+    label: 'Somme e sottrazioni',
+    description:
+      'Viene proposta un’operazione entro i numeri mostrati: seleziona prima il primo numero, poi il secondo.',
+  },
+];
 
 export const OPERAZIONI_SECTIONS = [
   'Addizioni',
@@ -151,6 +185,12 @@ export const DEFAULT_ARMADIO_CONFIG: ArmadioConfig = {
 
 export const DEFAULT_QUANTITA_OCCHIO_CONFIG: QuantitaOcchioConfig = {
   dotCount: 10,
+  mode: 'free',
+  questionsCount: 10,
+  gameTimer: 20,
+  timerEnabled: true,
+  enableSound: false,
+  showSelectionCount: true,
 };
 
 export const DEFAULT_EQUIVALENZE_CONFIG: EquivalenzeConfig = {
@@ -161,9 +201,9 @@ export const DEFAULT_EQUIVALENZE_CONFIG: EquivalenzeConfig = {
     capacita: true,
   },
   includeSubmultiples: true,
+  includeThousands: false,
   allowComma: false,
   showScale: true,
-  interactiveMode: false,
   tableMode: false,
   enableSound: false,
   questionsCount: 10,
