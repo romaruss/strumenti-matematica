@@ -1,15 +1,33 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import GameCard from '@/components/ui/GameCard.vue'
 import GameButton from '@/components/ui/GameButton.vue'
 import CatalogFilters from '@/components/catalog/CatalogFilters.vue'
+import ToolCard from '@/components/tools/ToolCard.vue'
 import { GAMES } from '@/config/games'
 import { subjectLabel } from '@/config/subjects'
+import { TOOLS } from '@/config/tools'
 import { matchesCatalogFilters, useCatalogFilters } from '@/composables/useCatalogFilters'
+import { useAuthStore } from '@/stores/auth'
+import { useClassroomsStore } from '@/stores/classrooms'
 import { useGameAccessStore } from '@/stores/gameAccess'
 
 const { subject, grade, hasFilters, subjectName, clear } = useCatalogFilters()
 const gameAccess = useGameAccessStore()
+const auth = useAuthStore()
+const classrooms = useClassroomsStore()
+
+const namePickerDisabled = computed(
+  () => !auth.isAuthenticated || (classrooms.loaded && classrooms.classes.length === 0),
+)
+
+watch(
+  () => auth.isAuthenticated,
+  (authenticated) => {
+    if (authenticated) void classrooms.load(true)
+  },
+  { immediate: true },
+)
 
 const filteredGames = computed(() =>
   GAMES.filter(
@@ -76,6 +94,34 @@ const schedeLink = computed(() => {
       @update:grade="grade = $event"
       @clear="clear"
     />
+
+    <section class="mb-4">
+      <div class="mb-2 flex items-end justify-between gap-3">
+        <div>
+          <p class="text-[10px] font-bold uppercase tracking-[0.18em] text-brand-400">
+            Strumenti rapidi
+          </p>
+          <h2 class="font-display text-lg font-bold text-brand-700 sm:text-xl">
+            Per la tua classe 🧑‍🏫
+          </h2>
+        </div>
+        <span class="hidden text-xs font-semibold text-slate-400 sm:block">
+          Nomi, timer e lavagna sempre a portata di clic
+        </span>
+      </div>
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <ToolCard
+          v-for="tool in TOOLS"
+          :key="tool.to"
+          :to="tool.to"
+          :emoji="tool.emoji"
+          :title="tool.title"
+          :description="tool.description"
+          :color="tool.color"
+          :disabled="tool.requiresClass === true && namePickerDisabled"
+        />
+      </div>
+    </section>
 
     <div
       v-if="filteredGames.length"

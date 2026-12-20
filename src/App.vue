@@ -17,7 +17,13 @@ const wideRoutes = new Set([
   'attivita-modifica',
   'canva-import',
 ])
+const immersiveRoutes = new Set(['lavagna'])
 const isWide = computed(() => typeof route.name === 'string' && wideRoutes.has(route.name))
+const hideShell = computed(
+  () =>
+    isGameFocused.value ||
+    (typeof route.name === 'string' && immersiveRoutes.has(route.name)),
+)
 const mobileQuery = window.matchMedia('(max-width: 1023px)')
 const topbarHidden = ref(false)
 let lastScrollTop = 0
@@ -113,11 +119,11 @@ function onKeyDown(event: KeyboardEvent) {
 
 <template>
   <div class="app-shell">
-    <AppSidebar v-if="!isGameFocused" />
+    <AppSidebar v-if="!hideShell" />
 
     <div class="app-frame">
       <div
-        v-if="!isGameFocused"
+        v-if="!hideShell"
         class="app-topbar-slot"
         :class="{ 'app-topbar-slot--hidden': topbarHidden }"
         :inert="topbarHidden || undefined"
@@ -128,16 +134,16 @@ function onKeyDown(event: KeyboardEvent) {
       <main
         class="app-content"
         :class="{
-          'app-content--focus': isGameFocused,
+          'app-content--focus': hideShell,
           'app-content--wide': isWide,
         }"
       >
         <RouterView />
       </main>
 
-      <AppMobileTabBar v-if="!isGameFocused" />
+      <AppMobileTabBar v-if="!hideShell" />
     </div>
 
-    <AppMobileMenu v-if="!isGameFocused" />
+    <AppMobileMenu v-if="!hideShell" />
   </div>
 </template>

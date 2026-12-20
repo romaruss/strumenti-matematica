@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   ADMIN_NAV_ITEMS,
@@ -8,9 +8,20 @@ import {
   type NavItem,
 } from '@/config/navigation'
 import { useAuthStore } from '@/stores/auth'
+import { useClassroomsStore } from '@/stores/classrooms'
 
 const route = useRoute()
 const auth = useAuthStore()
+const classrooms = useClassroomsStore()
+
+watch(
+  () => auth.isAuthenticated,
+  (authenticated) => {
+    if (authenticated) void classrooms.load(true)
+    else classrooms.reset()
+  },
+  { immediate: true },
+)
 
 const visibleItems = computed(() =>
   NAV_ITEMS.filter((item) => !item.minRole || auth.canAccess(item.minRole)),
@@ -25,6 +36,22 @@ const initial = computed(() => {
 
 function active(item: NavItem) {
   return isNavItemActive(item, route)
+}
+
+function unavailable(item: NavItem) {
+  return item.requiresClass === true && classrooms.loaded && classrooms.classes.length === 0
+}
+
+function destination(item: NavItem) {
+  return unavailable(item) ? '/classi' : item.to
+}
+
+function accessibleLabel(item: NavItem) {
+  return unavailable(item) ? `${item.label}: crea una classe` : item.label
+}
+
+function itemTitle(item: NavItem) {
+  return unavailable(item) ? 'Crea una classe per usare Estrazione nomi' : item.label
 }
 </script>
 
@@ -44,14 +71,17 @@ function active(item: NavItem) {
       <RouterLink
         v-for="item in visibleItems"
         :key="item.id"
-        :to="item.to"
+        :to="destination(item)"
         class="group flex min-h-[3.5rem] flex-col items-center justify-center gap-1 rounded-2xl px-1 text-center transition"
         :class="
-          active(item)
-            ? 'bg-brand-600 text-white shadow-fun'
-            : 'text-slate-500 hover:bg-brand-50 hover:text-brand-700'
+          unavailable(item)
+            ? 'bg-slate-50 text-slate-300 hover:bg-slate-100'
+            : active(item)
+              ? 'bg-brand-600 text-white shadow-fun'
+              : 'text-slate-500 hover:bg-brand-50 hover:text-brand-700'
         "
-        :title="item.label"
+        :title="itemTitle(item)"
+        :aria-label="accessibleLabel(item)"
       >
         <span class="text-xl leading-none" aria-hidden="true">{{ item.icon }}</span>
         <span class="text-[10px] font-bold leading-tight">{{ item.label }}</span>

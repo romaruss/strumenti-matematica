@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed } from 'vue'
+import { computed, watch } from 'vue'
 import { useRoute } from 'vue-router'
 import {
   ADMIN_NAV_ITEMS,
@@ -11,10 +11,21 @@ import { MENU_SUBJECTS } from '@/config/subjects'
 import { ROLE_LABELS } from '@shared/roles'
 import { useAppMenu } from '@/composables/useAppMenu'
 import { useAuthStore } from '@/stores/auth'
+import { useClassroomsStore } from '@/stores/classrooms'
 
 const route = useRoute()
 const auth = useAuthStore()
+const classrooms = useClassroomsStore()
 const { menuOpen, closeMenu } = useAppMenu()
+
+watch(
+  () => auth.isAuthenticated,
+  (authenticated) => {
+    if (authenticated) void classrooms.load(true)
+    else classrooms.reset()
+  },
+  { immediate: true },
+)
 
 const navItems = computed(() =>
   NAV_ITEMS.filter((item) => !item.minRole || auth.canAccess(item.minRole)),
@@ -30,6 +41,22 @@ const roleLabel = computed(() => ROLE_LABELS[auth.role])
 
 function active(item: NavItem) {
   return isNavItemActive(item, route)
+}
+
+function unavailable(item: NavItem) {
+  return item.requiresClass === true && classrooms.loaded && classrooms.classes.length === 0
+}
+
+function destination(item: NavItem) {
+  return unavailable(item) ? '/classi' : item.to
+}
+
+function accessibleLabel(item: NavItem) {
+  return unavailable(item) ? `${item.label}: crea una classe` : item.label
+}
+
+function itemTitle(item: NavItem) {
+  return unavailable(item) ? 'Crea una classe per usare Estrazione nomi' : item.label
 }
 
 function logout() {
@@ -140,18 +167,28 @@ function logout() {
                 <RouterLink
                   v-for="item in navItems"
                   :key="item.id"
-                  :to="item.to"
+                  :to="destination(item)"
                   class="flex min-h-[3rem] items-center gap-3 rounded-2xl px-3 py-2 font-bold transition"
                   :class="
-                    active(item)
-                      ? 'bg-brand-600 text-white shadow-fun'
-                      : 'bg-white text-slate-600 ring-1 ring-brand-100 hover:bg-brand-50 hover:text-brand-700'
+                    unavailable(item)
+                      ? 'bg-slate-50 text-slate-300 ring-1 ring-slate-200 hover:bg-slate-100'
+                      : active(item)
+                        ? 'bg-brand-600 text-white shadow-fun'
+                        : 'bg-white text-slate-600 ring-1 ring-brand-100 hover:bg-brand-50 hover:text-brand-700'
                   "
+                  :title="itemTitle(item)"
+                  :aria-label="accessibleLabel(item)"
                   @click="closeMenu"
                 >
                   <span class="text-xl" aria-hidden="true">{{ item.icon }}</span>
                   <span>{{ item.label }}</span>
-                  <span class="ml-auto text-lg opacity-60" aria-hidden="true">›</span>
+                  <span
+                    v-if="unavailable(item)"
+                    class="ml-auto text-xs font-bold text-slate-400"
+                  >
+                    Crea classe
+                  </span>
+                  <span v-else class="ml-auto text-lg opacity-60" aria-hidden="true">›</span>
                 </RouterLink>
               </div>
             </section>

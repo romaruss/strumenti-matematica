@@ -1,13 +1,13 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { computed, reactive, ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import type { Classroom } from '@shared/tournament'
-import { classroomApi } from '@/api/tournaments'
 import GameButton from '@/components/ui/GameButton.vue'
+import { useClassroomsStore } from '@/stores/classrooms'
 
-const classes = ref<Classroom[]>([])
-const loading = ref(true)
+const classrooms = useClassroomsStore()
+const { classes, loading, error } = storeToRefs(classrooms)
 const saving = ref(false)
-const error = ref('')
 const editingId = ref<string | null>(null)
 const formOpen = ref(false)
 const form = reactive({ name: '', studentsText: '' })
@@ -23,18 +23,6 @@ function parseStudents(value: string): string[] {
 
 function studentCount(value: string): number {
   return new Set(parseStudents(value).map((item) => item.toLocaleLowerCase('it'))).size
-}
-
-async function load() {
-  loading.value = true
-  error.value = ''
-  try {
-    classes.value = await classroomApi.list()
-  } catch (err) {
-    error.value = err instanceof Error ? err.message : 'Impossibile caricare le classi.'
-  } finally {
-    loading.value = false
-  }
 }
 
 function resetForm() {
@@ -70,15 +58,12 @@ async function submit() {
   saving.value = true
   try {
     if (editingId.value) {
-      const updated = await classroomApi.update(editingId.value, {
+      await classrooms.update(editingId.value, {
         name: form.name.trim(),
         students,
       })
-      const index = classes.value.findIndex((item) => item.id === updated.id)
-      if (index >= 0) classes.value[index] = updated
     } else {
-      const created = await classroomApi.create({ name: form.name.trim(), students })
-      classes.value.unshift(created)
+      await classrooms.create({ name: form.name.trim(), students })
     }
     resetForm()
     closeForm()
@@ -93,15 +78,14 @@ async function remove(classroom: Classroom) {
   if (!window.confirm(`Eliminare la classe "${classroom.name}"?`)) return
   error.value = ''
   try {
-    await classroomApi.remove(classroom.id)
-    classes.value = classes.value.filter((item) => item.id !== classroom.id)
+    await classrooms.remove(classroom.id)
     if (editingId.value === classroom.id) resetForm()
   } catch (err) {
     error.value = err instanceof Error ? err.message : 'Impossibile eliminare la classe.'
   }
 }
 
-onMounted(load)
+void classrooms.load(true)
 </script>
 
 <template>

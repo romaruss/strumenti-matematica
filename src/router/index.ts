@@ -26,6 +26,22 @@ const router = createRouter({
       meta: { minRole: 'registered' },
     },
     {
+      path: '/estrazione-nomi',
+      name: 'estrazione-nomi',
+      component: () => import('@/views/EstrazioneNomiView.vue'),
+      meta: { minRole: 'registered' },
+    },
+    {
+      path: '/timer',
+      name: 'timer',
+      component: () => import('@/views/TimerToolView.vue'),
+    },
+    {
+      path: '/lavagna',
+      name: 'lavagna',
+      component: () => import('@/views/LavagnaView.vue'),
+    },
+    {
       path: '/campionati',
       name: 'campionati',
       component: () => import('@/views/CampionatiView.vue'),

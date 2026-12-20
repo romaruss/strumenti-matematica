@@ -37,6 +37,7 @@ export default defineConfig({
     alias: {
       '@': fileURLToPath(new URL('./src', import.meta.url)),
       '@shared': fileURLToPath(new URL('./shared', import.meta.url)),
+      '@lavagna': fileURLToPath(new URL('./packages/lavagna/src', import.meta.url)),
     }
   },
   server: {

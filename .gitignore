@@ -29,6 +29,10 @@ coverage
 
 *.tsbuildinfo
 
+# Crash dumps
+/core
+/core.*
+
 # Local secrets and data
 .env
 .env.*

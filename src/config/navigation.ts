@@ -7,6 +7,7 @@ export interface NavItem {
   to: string
   icon: string
   minRole?: AccessRole
+  requiresClass?: boolean
   prefixes: string[]
   exact?: boolean
 }
@@ -42,6 +43,29 @@ export const NAV_ITEMS: NavItem[] = [
     icon: '👩‍🏫',
     minRole: 'registered',
     prefixes: ['/classi'],
+  },
+  {
+    id: 'estrazione-nomi',
+    label: 'Nomi',
+    to: '/estrazione-nomi',
+    icon: '🎲',
+    minRole: 'registered',
+    requiresClass: true,
+    prefixes: ['/estrazione-nomi'],
+  },
+  {
+    id: 'timer',
+    label: 'Timer',
+    to: '/timer',
+    icon: '⏱️',
+    prefixes: ['/timer'],
+  },
+  {
+    id: 'lavagna',
+    label: 'Lavagna',
+    to: '/lavagna',
+    icon: '🖍️',
+    prefixes: ['/lavagna'],
   },
   {
     id: 'calendario',

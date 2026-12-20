@@ -10,3 +10,33 @@ interface ImportMetaEnv {
 interface ImportMeta {
   readonly env: ImportMetaEnv
 }
+
+interface DocumentPictureInPictureOptions {
+  width?: number;
+  height?: number;
+  disallowReturnToOpener?: boolean;
+  preferInitialWindowPlacement?: boolean;
+}
+
+interface DocumentPictureInPictureEvent extends Event {
+  readonly window: Window;
+}
+
+interface DocumentPictureInPicture {
+  readonly window: Window | null;
+  requestWindow(options?: DocumentPictureInPictureOptions): Promise<Window>;
+  addEventListener(
+    type: 'enter',
+    listener: (event: DocumentPictureInPictureEvent) => void,
+    options?: boolean | AddEventListenerOptions,
+  ): void;
+  removeEventListener(
+    type: 'enter',
+    listener: (event: DocumentPictureInPictureEvent) => void,
+    options?: boolean | EventListenerOptions,
+  ): void;
+}
+
+interface Window {
+  documentPictureInPicture?: DocumentPictureInPicture;
+}
