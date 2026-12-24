@@ -13,6 +13,9 @@ dist
 dist-ssr
 coverage
 *.local
+/public/models/
+/public/ort/
+/public/canva-callback.html
 
 /cypress/videos/
 /cypress/screenshots/

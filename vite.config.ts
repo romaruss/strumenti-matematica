@@ -27,11 +27,24 @@ function blockPrivateData(): Plugin {
   }
 }
 
+function wasmOnlyRuntime(): Plugin {
+  return {
+    name: 'lavagna:wasm-only-runtime',
+    apply: 'build',
+    generateBundle(_options, bundle) {
+      for (const file of Object.keys(bundle)) {
+        if (/ort-wasm-simd-threaded-[^/]*\.wasm$/.test(file)) delete bundle[file]
+      }
+    },
+  }
+}
+
 // https://vitejs.dev/config/
 export default defineConfig({
   plugins: [
     vue(),
     blockPrivateData(),
+    wasmOnlyRuntime(),
   ],
   resolve: {
     alias: {
