@@ -19,6 +19,8 @@ interface MeResponse {
   role: UserRole
 }
 
+class BackendUnavailableError extends Error {}
+
 export const useAuthStore = defineStore('auth', () => {
   const firebaseUser = ref<User | null>(null)
   const uid = ref('')
@@ -53,19 +55,36 @@ export const useAuthStore = defineStore('auth', () => {
       return
     }
 
-    const token = await getIdToken(firebaseAuth.currentUser, true)
-    const response = await fetch('/api/auth/me', {
-      headers: { Authorization: `Bearer ${token}` },
-    })
+    let token = ''
+    try {
+      token = await getIdToken(firebaseAuth.currentUser, true)
+    } catch {
+      throw new BackendUnavailableError('Backend non disponibile.')
+    }
+    let response: Response
+    try {
+      response = await fetch('/api/auth/me', {
+        headers: { Authorization: `Bearer ${token}` },
+      })
+    } catch {
+      throw new BackendUnavailableError('Backend non disponibile.')
+    }
     if (!response.ok) {
-      let message = 'Sessione non valida.'
-      try {
-        const body = (await response.json()) as { error?: string }
-        if (body.error) message = body.error
-      } catch {
-        /* risposta non JSON */
+      if (response.status === 401 || response.status === 403) {
+        let message = 'Sessione non valida.'
+        try {
+          const body = (await response.json()) as { error?: string }
+          if (body.error) message = body.error
+        } catch {
+          /* risposta non JSON */
+        }
+        throw new Error(message)
       }
-      throw new Error(message)
+      throw new BackendUnavailableError('Backend non disponibile.')
+    }
+    const contentType = response.headers.get('content-type') ?? ''
+    if (!contentType.includes('application/json')) {
+      throw new BackendUnavailableError('Backend non disponibile.')
     }
 
     const data = (await response.json()) as MeResponse
@@ -97,6 +116,12 @@ export const useAuthStore = defineStore('auth', () => {
         await loadMe()
         error.value = ''
       } catch (err) {
+        if (err instanceof BackendUnavailableError) {
+          uid.value = user.uid
+          role.value = 'registered'
+          error.value = ''
+          return
+        }
         error.value = err instanceof Error ? err.message : 'Errore di autenticazione.'
         uid.value = ''
         role.value = 'public'
@@ -125,7 +150,17 @@ export const useAuthStore = defineStore('auth', () => {
     try {
       const credential = await signInWithPopup(firebaseAuth, createGoogleProvider())
       firebaseUser.value = credential.user
-      await loadMe()
+      try {
+        await loadMe()
+      } catch (err) {
+        if (err instanceof BackendUnavailableError) {
+          uid.value = credential.user.uid
+          role.value = 'registered'
+          error.value = ''
+          return
+        }
+        throw err
+      }
     } catch (err) {
       error.value =
         err instanceof Error ? err.message.replace('Firebase: ', '') : 'Accesso non riuscito.'
