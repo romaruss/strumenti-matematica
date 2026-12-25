@@ -10,6 +10,7 @@ import SommeConfigFields from '@/components/game/SommeConfigFields.vue'
 import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
+import { useAnswerFocus } from '@/composables/useAnswerFocus'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useQuizDuel } from '@/composables/useQuizDuel'
 import { usePersistentState } from '@/composables/usePersistentState'
@@ -50,6 +51,7 @@ const showResults = ref(false)
 const answers = reactive<Record<number, string>>({ 0: '', 1: '' })
 const duel = computed(() => config.value.challenge === true)
 const { setFocused } = useGameFocus()
+const { bindInput, focusInput } = useAnswerFocus()
 
 const {
   questions,
@@ -84,6 +86,7 @@ watch(
   () => players[0].current,
   () => {
     answers[0] = ''
+    focusInput(0)
   },
 )
 
@@ -91,6 +94,7 @@ watch(
   () => players[1].current,
   () => {
     answers[1] = ''
+    focusInput(1)
   },
 )
 
@@ -216,6 +220,7 @@ function restartGame() {
           </div>
           <div class="mt-2 flex w-full max-w-md items-center gap-2">
             <input
+              :ref="(el) => bindInput(player.id, el)"
               v-model="answers[player.id]"
               class="fun-input text-center"
               type="text"

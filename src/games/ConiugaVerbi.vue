@@ -10,6 +10,7 @@ import TouchKeyboard from '@/components/game/TouchKeyboard.vue'
 import VerbConfigFields from '@/components/game/VerbConfigFields.vue'
 import ConfigPanel from '@/components/ui/ConfigPanel.vue'
 import GameButton from '@/components/ui/GameButton.vue'
+import { useAnswerFocus } from '@/composables/useAnswerFocus'
 import { useGameFocus } from '@/composables/useGameFocus'
 import { useVerbGame } from '@/composables/useVerbGame'
 import { normalizeVerbAnswer } from '@/utils/generateVerb'
@@ -35,6 +36,7 @@ const {
 const answers = reactive<Record<number, string>>({ 0: '', 1: '' })
 const showResults = ref(false)
 const { setFocused } = useGameFocus()
+const { bindInput, focusInput } = useAnswerFocus()
 
 const columns = [
   { key: 'prompt', label: 'Domanda' },
@@ -45,6 +47,7 @@ watch(
   () => players[0].current,
   () => {
     answers[0] = ''
+    focusInput(0)
   },
 )
 
@@ -52,6 +55,7 @@ watch(
   () => players[1].current,
   () => {
     answers[1] = ''
+    focusInput(1)
   },
 )
 
@@ -126,6 +130,7 @@ function checkAnswer(playerId: number) {
 
           <div class="mt-2 flex w-full max-w-md items-center gap-2">
             <input
+              :ref="(el) => bindInput(player.id, el)"
               v-model="answers[player.id]"
               class="fun-input text-center"
               type="text"

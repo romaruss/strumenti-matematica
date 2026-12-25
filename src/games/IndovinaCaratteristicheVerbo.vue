@@ -134,7 +134,8 @@ watch(
 )
 
 function resetSelection(playerId: number) {
-  selections[playerId] = { mode: '', tense: '', person: '', conjugation: '' }
+  const extractedMode = config.value.modes.length === 1 ? config.value.modes[0] : ''
+  selections[playerId] = { mode: extractedMode, tense: '', person: '', conjugation: '' }
 }
 
 function choose(playerId: number, field: VerbGuessField, value: string) {
@@ -301,9 +302,9 @@ function checkAnswer(playerId: number) {
               <p class="mb-2 font-semibold text-slate-700">Persona</p>
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <p class="person-heading">Singolare</p>
+                  <p class="person-heading">Plurale</p>
                   <label
-                    v-for="option in singularPersons"
+                    v-for="option in pluralPersons"
                     :key="option.value"
                     class="guess-option flex cursor-pointer items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-brand-100"
                     :class="
@@ -326,9 +327,9 @@ function checkAnswer(playerId: number) {
                   </label>
                 </div>
                 <div>
-                  <p class="person-heading">Plurale</p>
+                  <p class="person-heading">Singolare</p>
                   <label
-                    v-for="option in pluralPersons"
+                    v-for="option in singularPersons"
                     :key="option.value"
                     class="guess-option flex cursor-pointer items-center gap-2 rounded-lg px-1 py-0.5 hover:bg-brand-100"
                     :class="

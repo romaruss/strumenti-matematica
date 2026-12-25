@@ -3,6 +3,7 @@ import { computed, reactive, ref, watch } from 'vue';
 import EquivalenzeScale from '@/components/game/EquivalenzeScale.vue';
 import TouchKeyboard from '@/components/game/TouchKeyboard.vue';
 import GameButton from '@/components/ui/GameButton.vue';
+import { useAnswerFocus } from '@/composables/useAnswerFocus';
 import {
   parseItalianNumber,
   placeValueDigits,
@@ -27,6 +28,7 @@ const emit = defineEmits<{
 const answer = ref('');
 const toggled = reactive<Record<number, boolean>>({});
 const commaAfter = ref<number | null>(null);
+const { bindInput, focusInput } = useAnswerFocus();
 
 const showScale = computed(() => props.config.showScale);
 const table = computed(() => props.config.showScale && props.config.tableMode);
@@ -87,7 +89,9 @@ watch(
     answer.value = '';
     commaAfter.value = null;
     for (const key of Object.keys(toggled)) delete toggled[Number(key)];
+    focusInput(0);
   },
+  { immediate: true },
 );
 
 function toggleTable(index: number) {
@@ -164,6 +168,7 @@ function submitTable() {
     <template v-if="digitalMode">
       <div class="flex w-full max-w-md items-center gap-2">
         <input
+          :ref="(el) => bindInput(0, el)"
           v-model="answer"
           class="fun-input text-center"
           type="text"
