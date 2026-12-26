@@ -1,6 +1,7 @@
 {
   "name": "sito-scuola-vibe",
   "version": "0.0.0",
+  "author": "Massimo Russo",
   "private": true,
   "type": "module",
   "engines": {

@@ -193,6 +193,18 @@ function logout() {
               </div>
             </section>
 
+            <a
+              href="https://github.com/romaruss/limee"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex min-h-[3rem] items-center gap-3 rounded-2xl bg-amber-50 px-3 py-2 font-bold text-amber-800 ring-1 ring-amber-200 transition hover:bg-amber-100"
+              @click="closeMenu"
+            >
+              <span class="text-xl" aria-hidden="true">⭐</span>
+              <span>Metti una stella su GitHub</span>
+              <span class="ml-auto text-lg opacity-60" aria-hidden="true">↗</span>
+            </a>
+
             <section v-if="adminItems.length">
               <h2 class="mb-2 px-1 text-xs font-bold uppercase tracking-widest text-slate-400">
                 Gestione

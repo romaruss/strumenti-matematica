@@ -111,6 +111,17 @@ function itemTitle(item: NavItem) {
     </nav>
 
     <div class="mt-2 flex flex-col items-center gap-1 border-t border-brand-100 pt-2">
+      <a
+        href="https://github.com/romaruss/limee"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="flex min-h-[2.5rem] w-full flex-col items-center justify-center gap-0.5 rounded-xl text-[10px] font-bold text-amber-700 transition hover:bg-amber-50"
+        title="Metti una stella su GitHub"
+        aria-label="Metti una stella su GitHub"
+      >
+        <span class="text-base" aria-hidden="true">⭐</span>
+        Stella
+      </a>
       <template v-if="auth.isAuthenticated">
         <div
           class="flex h-9 w-9 items-center justify-center rounded-full bg-brand-100 font-display text-sm font-bold text-brand-700"
