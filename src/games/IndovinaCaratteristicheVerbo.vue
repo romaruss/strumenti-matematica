@@ -135,7 +135,18 @@ watch(
 
 function resetSelection(playerId: number) {
   const extractedMode = config.value.modes.length === 1 ? config.value.modes[0] : ''
-  selections[playerId] = { mode: extractedMode, tense: '', person: '', conjugation: '' }
+  const extractedPerson = config.value.persons.length === 1 ? String(config.value.persons[0]) : ''
+  const extractedConjugations = [
+    ...new Set(config.value.conjugations.map((conjugation) => verbConjugationGroup(conjugation))),
+  ]
+  const extractedConjugation =
+    extractedConjugations.length === 1 ? extractedConjugations[0] : ''
+  selections[playerId] = {
+    mode: extractedMode,
+    tense: '',
+    person: extractedPerson,
+    conjugation: extractedConjugation,
+  }
 }
 
 function choose(playerId: number, field: VerbGuessField, value: string) {

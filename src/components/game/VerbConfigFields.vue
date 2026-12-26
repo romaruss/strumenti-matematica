@@ -12,6 +12,11 @@ import {
 withDefaults(defineProps<{ hideChallenge?: boolean }>(), { hideChallenge: false })
 
 const config = defineModel<VerbGameConfig>({ required: true })
+
+const orderedPersons = VERB_PERSONS.filter((person) => person.id < 3).flatMap((person) => {
+  const plural = VERB_PERSONS.find((candidate) => candidate.id === person.id + 3)
+  return plural ? [plural, person] : [person]
+})
 </script>
 
 <template>
@@ -52,7 +57,7 @@ const config = defineModel<VerbGameConfig>({ required: true })
       <p class="mb-2 font-display text-lg font-bold text-brand-700">Persone</p>
       <div class="grid gap-2 sm:grid-cols-2">
         <label
-          v-for="person in VERB_PERSONS"
+          v-for="person in orderedPersons"
           :key="person.id"
           class="flex cursor-pointer items-center gap-2 rounded-xl bg-brand-50 px-3 py-2"
         >
